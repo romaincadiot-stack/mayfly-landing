@@ -56,21 +56,6 @@
       background-position: 100% 0, 100% 0, 0 0;
     }
 
-    .glow {
-      position: absolute; left: 50%; top: 50%;
-      width: 150%; aspect-ratio: 1;
-      transform: translate(-50%, -50%);
-      background: radial-gradient(closest-side, rgba(96, 161, 217, 0.26), rgba(96, 161, 217, 0) 70%);
-      filter: blur(10px);
-      pointer-events: none;
-    }
-    .hline {
-      position: absolute; left: -30%; right: -30%; height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(96, 161, 217, 0.75), transparent);
-      opacity: 0.35;
-    }
-    .hline.top { top: -24px; }
-    .hline.bot { bottom: -24px; }
     .beam { display: none; }
 
     main { position: relative; z-index: 1; }
@@ -81,23 +66,37 @@
       position: fixed; left: 0; right: 0; bottom: 2.25rem; z-index: 1;
       display: flex; justify-content: center;
     }
+    /* Quiet "departure board" pill: hairline border, tiny aircraft that takes off on hover. */
     .li {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      color: #60A1D9;
-      font-size: 0.95rem;
+      display: inline-flex; align-items: center; gap: 0.7rem;
+      padding: 0.6rem 1.1rem 0.6rem 0.75rem;
+      color: #A0AEC0;
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
       text-decoration: none;
-      transition: color 0.2s;
+      border: 1px solid rgba(160, 174, 192, 0.22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.02);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      transition: color 0.3s, border-color 0.3s, background 0.3s;
     }
-    .li svg { width: 14px; height: 14px; transition: transform 0.2s; }
-    .li:hover, .li:focus-visible { color: #7BB5E3; }
-    .li:hover svg, .li:focus-visible svg { transform: translate(2px, -2px); }
+    .li-logo { display: block; width: 18px; height: 18px; }
+    .plane {
+      width: 15px; height: 15px;
+      transform: rotate(45deg);
+      opacity: 0.65;
+      transition: transform 0.45s cubic-bezier(.2, .7, .2, 1), opacity 0.3s;
+    }
+    .li:hover, .li:focus-visible {
+      color: #FAFAFB;
+      border-color: rgba(96, 161, 217, 0.55);
+      background: rgba(96, 161, 217, 0.06);
+    }
+    .li:hover .plane, .li:focus-visible .plane { transform: translate(3px, -3px) rotate(45deg); opacity: 1; }
 
     /* ---- Intro sequence (skipped with reduced motion) ---- */
     @media (prefers-reduced-motion: no-preference) {
       #bg { animation: fade 2s ease 1.4s both; }
-
-      .hline { animation: line 0.9s cubic-bezier(.2, .7, .2, 1) both, line-dim 1s ease 2.2s both; }
-      .hline.bot { animation-delay: 0.12s, 2.2s; }
 
       .lg { animation: reveal 1.5s cubic-bezier(.65, 0, .35, 1) 0.5s both; }
       .beam {
@@ -108,7 +107,6 @@
         pointer-events: none;
         animation: beam-x 1.5s cubic-bezier(.65, 0, .35, 1) 0.5s both, beam-o 1.5s linear 0.5s both;
       }
-      .glow { animation: glow-in 1.4s ease 1.3s both, breathe 6s ease-in-out 2.7s infinite alternate; }
 
       /* 10 s loop: steel logo -> light turns it blue -> back to the original logo. */
       .metal-wrap { animation: metal 10s ease-in-out -0.1s infinite; }
@@ -120,16 +118,12 @@
     }
 
     @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-    @keyframes line-dim { from { opacity: 1; } to { opacity: 0.35; } }
     @keyframes reveal {
       from { clip-path: inset(-40px 110% -40px -40px); }
       to   { clip-path: inset(-40px -40px -40px -40px); }
     }
     @keyframes beam-x { from { left: -10%; } to { left: 110%; } }
     @keyframes beam-o { 0% { opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; } }
-    @keyframes glow-in { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes breathe { from { scale: 1; } to { scale: 1.12; } }
     @keyframes metal {
       0%   { opacity: 0; }
       6%   { opacity: 1; }
@@ -151,9 +145,6 @@
   <canvas id="bg" aria-hidden="true"></canvas>
 
   <div class="stage">
-    <div class="glow"></div>
-    <div class="hline top"></div>
-    <div class="hline bot"></div>
     <div class="tilt">
       <div class="lg">
         <img class="logo" src="assets/logo/MFLOGO.png" alt="MAYFLY" width="400" height="120">
@@ -165,13 +156,14 @@
 
   <main>
     <h1>Thank you for your support.</h1>
-    <p class="sub">Project concluded. MAYFLY is ceasing operations.</p>
+    <p class="sub">MAYFLY is ceasing operations.</p>
   </main>
 
   <footer>
     <a class="li" href="https://www.linkedin.com/in/romaincadiot/" target="_blank" rel="noopener">
-      Follow me on LinkedIn
-      <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5l7-7M4.5 3.5h6v6"/></svg>
+      <img class="li-logo" src="assets/linkedin.png" alt="" width="18" height="18">
+      <span>Follow me on LinkedIn</span>
+      <svg class="plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l1.5 7L22 14v2l-8.5-2.5L13 19l3 2v1l-4-1-4 1v-1l3-2-.5-5.5L2 16v-2l8.5-5z"/></svg>
     </a>
   </footer>
 
