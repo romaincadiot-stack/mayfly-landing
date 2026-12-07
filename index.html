@@ -20,7 +20,7 @@
     #screen {
       position: fixed; inset: 0;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2.75rem;
+      gap: 0.9rem;
       padding: 2rem;
       background: radial-gradient(ellipse at 50% 60%, #151d2c 0%, #0D1117 70%);
       transform-origin: 50% 50%;
@@ -78,7 +78,22 @@
     #final {
       position: fixed; inset: 0; z-index: 2; display: none; place-items: center; pointer-events: none; opacity: 0;
     }
-    #final img { display: block; width: min(280px, 70vw); height: auto; opacity: 0; }
+    #final .fwrap { position: relative; width: min(280px, 70vw); }
+    #final img { display: block; width: 100%; height: auto; }
+    #final .base { opacity: 0; }
+    /* The pointer acts as a light: the logo is fully lit inside the radial mask. */
+    #final .lit {
+      position: absolute; inset: 0; opacity: 0.78;
+      filter: drop-shadow(0 0 14px rgba(123, 181, 227, 0.35));
+      --mx: -999px; --my: -999px; --lr: 1px;
+      -webkit-mask-image: radial-gradient(circle var(--lr) at var(--mx) var(--my), #000 0%, #000 60%, transparent 100%);
+      mask-image: radial-gradient(circle var(--lr) at var(--mx) var(--my), #000 0%, #000 60%, transparent 100%);
+    }
+    #cursorlight {
+      position: fixed; left: 0; top: 0; width: 320px; height: 320px; margin: -160px 0 0 -160px; z-index: 1;
+      border-radius: 50%; pointer-events: none; opacity: 0;
+      background: radial-gradient(closest-side, rgba(123, 181, 227, 0.10), rgba(123, 181, 227, 0));
+    }
 
     /* ---- Intro sequence (skipped with reduced motion) ---- */
     @media (prefers-reduced-motion: no-preference) {
@@ -146,7 +161,13 @@
   <div id="scan" aria-hidden="true"></div>
   <div id="roll" aria-hidden="true"></div>
   <div id="flash" aria-hidden="true"></div>
-  <div id="final" aria-hidden="true"><img src="assets/logo/MFLOGO.png" alt="" width="400" height="120"></div>
+  <div id="cursorlight" aria-hidden="true"></div>
+  <div id="final" aria-hidden="true">
+    <div class="fwrap">
+      <img class="base" src="assets/logo/MFLOGO.png" alt="" width="400" height="120">
+      <img class="lit" src="assets/logo/MFLOGO.png" alt="" width="400" height="120">
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -280,25 +301,26 @@
         })(t0);
       }
 
-      // The logo is almost black and lights up slightly in an irregular heartbeat (lub-dub, with
-      // the odd early beat and the odd long pause).
-      function heartbeat(img) {
+      // The logo is invisible and lights up briefly in an irregular heartbeat (lub-dub, with the
+      // odd early beat and the odd long pause). The lit layer (under the pointer) beats too.
+      function heartbeat(img, lit) {
         var base = 0;
         function rnd(a, b) { return a + Math.random() * (b - a); }
-        function kf(o, t, T, ease) {
-          var lit = o > base;
+        function kf(o, t, T) {
+          var on = o > base;
           return {
             opacity: o,
-            filter: 'drop-shadow(0 0 ' + (lit ? ((o - base) * 26).toFixed(1) : 0) + 'px rgba(123,181,227,' + (lit ? ((o - base) * 0.8).toFixed(2) : 0) + '))',
-            offset: t / T, easing: ease || 'ease-out'
+            filter: 'drop-shadow(0 0 ' + (on ? ((o - base) * 26).toFixed(1) : 0) + 'px rgba(123,181,227,' + (on ? ((o - base) * 0.8).toFixed(2) : 0) + '))',
+            offset: t / T, easing: 'ease-out'
           };
         }
+        function kfl(o, t, T) { return { opacity: Math.min(1, 0.78 + 0.4 * o), offset: t / T, easing: 'ease-out' }; }
         function beat(premature) {
           var A1 = premature ? rnd(0.22, 0.36) : rnd(0.32, 0.56), A2 = A1 * rnd(0.5, 0.85);
           var r1 = rnd(80, 120), gap = rnd(190, 260), r2 = rnd(80, 110), T = gap + r2 + rnd(420, 620);
-          var anim = img.animate([
-            kf(base, 0, T), kf(A1, r1, T), kf(base + (A1 - base) * 0.15, gap, T), kf(A2, gap + r2, T), kf(base, T, T)
-          ], { duration: T });
+          var pts = [[base, 0], [A1, r1], [base + (A1 - base) * 0.15, gap], [A2, gap + r2], [base, T]];
+          var anim = img.animate(pts.map(function (p) { return kf(p[0], p[1], T); }), { duration: T });
+          lit.animate(pts.map(function (p) { return kfl(p[0], p[1], T); }), { duration: T });
           anim.onfinish = function () {
             var r = Math.random(), g, early = false;
             if (r < 0.14) { g = rnd(260, 420); early = true; }
@@ -308,6 +330,28 @@
           };
         }
         beat(false);
+      }
+
+      // The pointer becomes a light that fully illuminates the logo (with a little inertia).
+      function pointerLight(wrap, lit) {
+        var glow = document.getElementById('cursorlight');
+        var lx = 0, ly = 0, lr = 0, tx = -999, ty = -999, tr = 0, R = 230;
+        window.addEventListener('pointermove', function (e) {
+          if (tr === 0 && lr < 1) { lx = e.clientX; ly = e.clientY; }
+          tx = e.clientX; ty = e.clientY; tr = R;
+        });
+        document.addEventListener('pointerleave', function () { tr = 0; });
+        window.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') tr = 0; });
+        (function loop() {
+          var rect = wrap.getBoundingClientRect();
+          lx += (tx - lx) * 0.2; ly += (ty - ly) * 0.2; lr += (tr - lr) * 0.12;
+          lit.style.setProperty('--mx', (lx - rect.left).toFixed(1) + 'px');
+          lit.style.setProperty('--my', (ly - rect.top).toFixed(1) + 'px');
+          lit.style.setProperty('--lr', Math.max(1, lr).toFixed(1) + 'px');
+          glow.style.transform = 'translate(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px)';
+          glow.style.opacity = Math.min(1, lr / R).toFixed(2);
+          requestAnimationFrame(loop);
+        })();
       }
 
       function collapse() {
@@ -338,7 +382,9 @@
           scr.style.display = 'none';
           fin.style.display = 'grid';
           fin.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 2600, delay: 700, easing: 'ease-out', fill: 'forwards' });
-          setTimeout(function () { heartbeat(fin.querySelector('img')); }, 1400);
+          var wrap = fin.querySelector('.fwrap'), baseImg = fin.querySelector('.base'), litImg = fin.querySelector('.lit');
+          setTimeout(function () { heartbeat(baseImg, litImg); }, 1400);
+          pointerLight(wrap, litImg);
         };
       }
     })();
