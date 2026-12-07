@@ -9,19 +9,21 @@
   <link rel="icon" type="image/png" href="assets/logo/Design sans titre (15).png">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; overflow: hidden; }
+    html, body { height: 100%; overflow: hidden; background: #000; }
     body {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2.75rem;
-      padding: 2rem;
-      background: radial-gradient(ellipse at 50% 60%, #151d2c 0%, #0D1117 70%);
       color: #FAFAFB;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       text-align: center;
+    }
+
+    /* The "TV screen": everything visible lives in here, so it can be switched off as a whole. */
+    #screen {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2.75rem;
+      padding: 2rem;
+      background: radial-gradient(ellipse at 50% 60%, #151d2c 0%, #0D1117 70%);
+      transform-origin: 50% 50%;
     }
     #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
 
@@ -60,6 +62,20 @@
     h1 { font-size: clamp(1.5rem, 4vw, 2.25rem); font-weight: 600; letter-spacing: -0.01em; }
     .sub { margin-top: 0.9rem; color: #A0AEC0; font-size: 1rem; letter-spacing: 0.01em; }
 
+    /* ---- Old-TV switch-off layers (all hidden until the shutdown starts) ---- */
+    #noise, #scan { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; opacity: 0; }
+    #noise { image-rendering: pixelated; mix-blend-mode: screen; }
+    #scan { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0.35) 1px, transparent 1px, transparent 3px); }
+    #flash {
+      position: fixed; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; z-index: 6;
+      background: #fff; border-radius: 3px; opacity: 0; pointer-events: none;
+      box-shadow: 0 0 14px 4px rgba(170, 210, 255, 0.85), 0 0 50px 10px rgba(96, 161, 217, 0.45);
+    }
+    #final {
+      position: fixed; inset: 0; z-index: 2; display: none; place-items: center; pointer-events: none; opacity: 0;
+    }
+    #final img { display: block; width: min(280px, 70vw); height: auto; }
+
     /* ---- Intro sequence (skipped with reduced motion) ---- */
     @media (prefers-reduced-motion: no-preference) {
       #bg { animation: fade 2s ease 1.4s both; }
@@ -78,6 +94,9 @@
 
       h1 { animation: rise 1.1s cubic-bezier(.2, .7, .2, 1) 2.3s both; }
       .sub { animation: rise 1.1s cubic-bezier(.2, .7, .2, 1) 2.55s both; }
+
+      /* Final state: only the logo, faintly twinkling in the dark. */
+      #final img { animation: twinkle 4.6s ease-in-out infinite; }
     }
 
     @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -100,33 +119,49 @@
       from { opacity: 0; transform: translateY(12px); filter: blur(8px); }
       to   { opacity: 1; transform: none; filter: none; }
     }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.58; filter: drop-shadow(0 0 0 rgba(96, 161, 217, 0)); }
+      12% { opacity: 0.78; }
+      22% { opacity: 0.62; }
+      38% { opacity: 0.88; filter: drop-shadow(0 0 10px rgba(123, 181, 227, 0.4)); }
+      47% { opacity: 0.64; }
+      64% { opacity: 0.76; filter: drop-shadow(0 0 4px rgba(123, 181, 227, 0.2)); }
+      80% { opacity: 0.6; filter: drop-shadow(0 0 0 rgba(96, 161, 217, 0)); }
+    }
   </style>
 </head>
 <body>
-  <canvas id="bg" aria-hidden="true"></canvas>
+  <div id="screen">
+    <canvas id="bg" aria-hidden="true"></canvas>
 
-  <div class="stage">
-    <div class="tilt">
-      <div class="lg">
-        <img class="logo" src="assets/logo/MFLOGO.png" alt="MAYFLY" width="400" height="120">
-        <div class="metal-wrap" aria-hidden="true"><div class="metal"></div></div>
+    <div class="stage">
+      <div class="tilt">
+        <div class="lg">
+          <img class="logo" src="assets/logo/MFLOGO.png" alt="MAYFLY" width="400" height="120">
+          <div class="metal-wrap" aria-hidden="true"><div class="metal"></div></div>
+        </div>
       </div>
     </div>
+
+    <main>
+      <h1>Thank you for your support.</h1>
+      <p class="sub">MAYFLY is ceasing operations.</p>
+    </main>
   </div>
 
-  <main>
-    <h1>Thank you for your support.</h1>
-    <p class="sub">MAYFLY is ceasing operations.</p>
-  </main>
+  <canvas id="noise" aria-hidden="true"></canvas>
+  <div id="scan" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="final" aria-hidden="true"><img src="assets/logo/MFLOGO.png" alt="" width="400" height="120"></div>
 
   <script>
-    // Soft drifting lights, like mayflies rising at dusk. They flee the pointer.
     (function () {
       var c = document.getElementById('bg'), ctx = c.getContext('2d');
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var tilt = document.querySelector('.tilt');
-      var w, h, dpr, flies = [], mouse = null, R = 150;
+      var w, h, dpr, flies = [], mouse = null, R = 150, off = false;
 
+      // ---- Soft drifting lights, like mayflies rising at dusk. They flee the pointer. ----
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         w = window.innerWidth; h = window.innerHeight;
@@ -184,7 +219,7 @@
           ctx.fillStyle = g;
           ctx.beginPath(); ctx.arc(x, y, f.r * 6, 0, Math.PI * 2); ctx.fill();
         }
-        if (!reduce) requestAnimationFrame(frame);
+        if (!reduce && !off) requestAnimationFrame(frame);
       }
 
       window.addEventListener('pointermove', function (e) {
@@ -204,6 +239,72 @@
       window.addEventListener('resize', resize);
       resize();
       requestAnimationFrame(frame);
+
+      // ---- Old-TV switch-off: crackle, collapse to a line, then a dot, then black + faint logo ----
+      if (reduce || !Element.prototype.animate) return;
+
+      var scr = document.getElementById('screen');
+      var noise = document.getElementById('noise'), nctx = noise.getContext('2d');
+      var scan = document.getElementById('scan'), flash = document.getElementById('flash');
+      var fin = document.getElementById('final');
+      var START = 8000, CRACKLE = 1400;
+
+      setTimeout(crackle, START);
+
+      function drawNoise() {
+        var img = nctx.createImageData(noise.width, noise.height), d = img.data;
+        for (var k = 0; k < d.length; k += 4) {
+          var v = (Math.random() * 255) | 0;
+          d[k] = d[k + 1] = d[k + 2] = v; d[k + 3] = 255;
+        }
+        nctx.putImageData(img, 0, 0);
+      }
+
+      function crackle() {
+        noise.width = Math.ceil(w / 3); noise.height = Math.ceil(h / 3);
+        var t0 = performance.now();
+        (function tick(now) {
+          var i = Math.min(1, (now - t0) / CRACKLE), e = i * i;
+          scr.style.transform = 'translate(' + ((Math.random() - 0.5) * 2 * (2 + 14 * e)).toFixed(1) + 'px,0) skewX(' + ((Math.random() - 0.5) * (1 + 5 * e)).toFixed(2) + 'deg)';
+          scr.style.filter = 'brightness(' + (1 + Math.random() * 0.9 * e).toFixed(2) + ') contrast(' + (1 + 0.4 * e).toFixed(2) + ') hue-rotate(' + ((Math.random() - 0.5) * 30 * e).toFixed(1) + 'deg)';
+          scr.style.opacity = (1 - Math.random() * 0.3 * e).toFixed(2);
+          drawNoise();
+          noise.style.opacity = (0.05 + 0.35 * e).toFixed(2);
+          scan.style.opacity = (0.2 + 0.6 * e).toFixed(2);
+          if (i < 1) requestAnimationFrame(tick); else collapse();
+        })(t0);
+      }
+
+      function collapse() {
+        scr.style.transform = ''; scr.style.filter = ''; scr.style.opacity = '';
+        noise.style.transition = scan.style.transition = 'opacity 0.2s';
+        noise.style.opacity = 0; scan.style.opacity = 0;
+
+        var D = 1100;
+        var a = scr.animate([
+          { transform: 'scale(1,1)', filter: 'brightness(1.6) contrast(1.2)', opacity: 1, offset: 0, easing: 'cubic-bezier(.7,0,1,.5)' },
+          { transform: 'scale(1,0.06)', filter: 'brightness(2.5)', opacity: 1, offset: 0.2 },
+          { transform: 'scale(1,0.004)', filter: 'brightness(30)', opacity: 1, offset: 0.28 },
+          { transform: 'scale(1,0.004)', filter: 'brightness(30)', opacity: 1, offset: 0.4, easing: 'cubic-bezier(.6,0,.9,.6)' },
+          { transform: 'scale(0.006,0.004)', filter: 'brightness(30)', opacity: 1, offset: 0.75 },
+          { transform: 'scale(0.003,0.002)', filter: 'brightness(30)', opacity: 0, offset: 1 }
+        ], { duration: D, fill: 'forwards' });
+
+        flash.animate([
+          { transform: 'scaleX(1)', opacity: 0, offset: 0 },
+          { transform: 'scaleX(1)', opacity: 1, offset: 0.28 },
+          { transform: 'scaleX(1)', opacity: 1, offset: 0.4, easing: 'cubic-bezier(.6,0,.9,.6)' },
+          { transform: 'scaleX(0.012)', opacity: 1, offset: 0.75 },
+          { transform: 'scaleX(0.004)', opacity: 0, offset: 1 }
+        ], { duration: D, fill: 'forwards' });
+
+        a.onfinish = function () {
+          off = true;
+          scr.style.display = 'none';
+          fin.style.display = 'grid';
+          fin.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 2600, delay: 700, easing: 'ease-out', fill: 'forwards' });
+        };
+      }
     })();
   </script>
 </body>
