@@ -27,6 +27,16 @@
     img, main { position: relative; z-index: 1; }
     img { width: 160px; height: auto; }
     h1 { font-size: clamp(1.5rem, 4vw, 2.25rem); font-weight: 600; letter-spacing: -0.01em; }
+    .li {
+      display: inline-block;
+      margin-top: 1.25rem;
+      color: #60A1D9;
+      font-size: 1rem;
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .li:hover, .li:focus-visible { color: #7BB5E3; border-color: currentColor; }
     main, img { animation: fade 1.6s ease-out both; }
     main { animation-delay: 0.3s; }
     @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -38,6 +48,7 @@
   <img src="assets/logo/MFLOGO.png" alt="MAYFLY" width="160" height="56">
   <main>
     <h1>Thank you for your support. See you soon.</h1>
+    <a class="li" href="https://www.linkedin.com/in/romaincadiot/" target="_blank" rel="noopener">Follow me on LinkedIn</a>
   </main>
 
   <script>
@@ -45,7 +56,7 @@
     (function () {
       var c = document.getElementById('bg'), ctx = c.getContext('2d');
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var w, h, dpr, flies = [];
+      var w, h, dpr, flies = [], mouse = null, R = 150;
 
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -67,7 +78,8 @@
           freq: 0.2 + Math.random() * 0.5,
           phase: Math.random() * Math.PI * 2,
           pulse: 0.4 + Math.random() * 0.9,
-          hue: Math.random() < 0.8 ? '96,161,217' : '167,139,250'
+          hue: Math.random() < 0.8 ? '96,161,217' : '167,139,250',
+          ox: 0, oy: 0, dvx: 0, dvy: 0
         };
       }
 
@@ -78,17 +90,37 @@
           var f = flies[i];
           f.y -= f.vy;
           if (f.y < -20) flies[i] = f = spawn(false);
-          var x = f.x + Math.sin(t * f.freq + f.phase) * f.sway;
+          var x = f.x + Math.sin(t * f.freq + f.phase) * f.sway + f.ox;
+          var y = f.y + f.oy;
+          // Flee from the pointer, then ease back to the normal drift.
+          if (mouse) {
+            var dx = x - mouse.x, dy = y - mouse.y, d = Math.sqrt(dx * dx + dy * dy);
+            if (d < R && d > 0.01) {
+              var k = 1 - d / R;
+              k = k * k * 3.2;
+              f.dvx += dx / d * k;
+              f.dvy += dy / d * k;
+            }
+          }
+          f.dvx -= f.ox * 0.004;
+          f.dvy -= f.oy * 0.004;
+          f.dvx *= 0.9;
+          f.dvy *= 0.9;
+          f.ox += f.dvx;
+          f.oy += f.dvy;
           var a = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(t * f.pulse + f.phase));
-          var g = ctx.createRadialGradient(x, f.y, 0, x, f.y, f.r * 6);
+          var g = ctx.createRadialGradient(x, y, 0, x, y, f.r * 6);
           g.addColorStop(0, 'rgba(' + f.hue + ',' + a + ')');
           g.addColorStop(1, 'rgba(' + f.hue + ',0)');
           ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(x, f.y, f.r * 6, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y, f.r * 6, 0, Math.PI * 2); ctx.fill();
         }
         if (!reduce) requestAnimationFrame(frame);
       }
 
+      window.addEventListener('pointermove', function (e) { mouse = { x: e.clientX, y: e.clientY }; });
+      document.addEventListener('pointerleave', function () { mouse = null; });
+      window.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') mouse = null; });
       window.addEventListener('resize', resize);
       resize();
       requestAnimationFrame(frame);
