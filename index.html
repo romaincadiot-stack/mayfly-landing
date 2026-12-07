@@ -78,7 +78,7 @@
     #final {
       position: fixed; inset: 0; z-index: 2; display: none; place-items: center; pointer-events: none; opacity: 0;
     }
-    #final img { display: block; width: min(280px, 70vw); height: auto; opacity: 0.06; }
+    #final img { display: block; width: min(280px, 70vw); height: auto; opacity: 0; }
 
     /* ---- Intro sequence (skipped with reduced motion) ---- */
     @media (prefers-reduced-motion: no-preference) {
@@ -241,7 +241,7 @@
       var noise = document.getElementById('noise'), nctx = noise.getContext('2d');
       var scan = document.getElementById('scan'), roll = document.getElementById('roll'), flash = document.getElementById('flash');
       var fin = document.getElementById('final');
-      var START = 8000, CRACKLE = 2900;
+      var START = 6000, CRACKLE = 2900;
 
       setTimeout(crackle, START);
 
@@ -283,7 +283,7 @@
       // The logo is almost black and lights up slightly in an irregular heartbeat (lub-dub, with
       // the odd early beat and the odd long pause).
       function heartbeat(img) {
-        var base = 0.06;
+        var base = 0;
         function rnd(a, b) { return a + Math.random() * (b - a); }
         function kf(o, t, T, ease) {
           var lit = o > base;
