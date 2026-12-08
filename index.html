@@ -58,6 +58,9 @@
     }
 
     main { position: relative; z-index: 1; }
+    #film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; z-index: 3;
+      opacity: 0; transition: opacity 1.1s ease; pointer-events: none; }
+    #film.on { opacity: 1; }
     h1 { font-size: clamp(1.5rem, 4vw, 2.25rem); font-weight: 600; letter-spacing: -0.01em; }
     .sub { margin-top: 0.9rem; color: #A0AEC0; font-size: 1rem; letter-spacing: 0.01em; }
 
@@ -150,6 +153,11 @@
       <h1>Thank you for your support.</h1>
       <p class="sub">MAYFLY is ceasing operations.</p>
     </main>
+
+    <video id="film" muted playsinline preload="auto" aria-hidden="true">
+      <source src="assets/film/mayfly.webm" type="video/webm">
+      <source src="assets/film/mayfly.mp4" type="video/mp4">
+    </video>
   </div>
 
   <canvas id="noise" aria-hidden="true"></canvas>
@@ -190,9 +198,26 @@
       var noise = document.getElementById('noise'), nctx = noise.getContext('2d');
       var scan = document.getElementById('scan'), roll = document.getElementById('roll'), flash = document.getElementById('flash');
       var fin = document.getElementById('final');
-      var START = 6000, CRACKLE = 2900;
+      var INTRO = 5200, CRACKLE = 2900;
+      var film = document.getElementById('film'), done = false, guard;
 
-      setTimeout(crackle, START);
+      // After the logo intro, play the farewell film; when it ends on the logo, switch the TV off.
+      // If the film cannot play (autoplay blocked, slow network), switch off anyway.
+      function shutdown() { if (done) return; done = true; clearTimeout(guard); crackle(); }
+      setTimeout(function () {
+        var playing = false;
+        film.addEventListener('playing', function () {
+          if (playing) return; playing = true;
+          film.classList.add('on');
+          clearTimeout(guard);
+          guard = setTimeout(shutdown, ((film.duration || 30) + 8) * 1000);
+        });
+        film.addEventListener('ended', function () { setTimeout(shutdown, 900); });
+        guard = setTimeout(function () { if (!playing) shutdown(); }, 7000);
+        var p;
+        try { film.currentTime = 0; p = film.play(); } catch (e) { shutdown(); return; }
+        if (p && p.catch) p.catch(function () { if (!playing) shutdown(); });
+      }, INTRO);
 
       function drawNoise() {
         var img = nctx.createImageData(noise.width, noise.height), d = img.data;
