@@ -25,7 +25,6 @@
       background: radial-gradient(ellipse at 50% 60%, #151d2c 0%, #0D1117 70%);
       transform-origin: 50% 50%;
     }
-    #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
 
     /* ---- Logo stage ---- */
     .stage { position: relative; z-index: 1; width: min(300px, 72vw); perspective: 900px; }
@@ -97,8 +96,6 @@
 
     /* ---- Intro sequence (skipped with reduced motion) ---- */
     @media (prefers-reduced-motion: no-preference) {
-      #bg { animation: fade 2s ease 1.4s both; }
-
       .lg {
         -webkit-mask-image: linear-gradient(90deg, #000 0, #000 44%, transparent 56%, transparent 100%);
         mask-image: linear-gradient(90deg, #000 0, #000 44%, transparent 56%, transparent 100%);
@@ -140,8 +137,6 @@
 </head>
 <body>
   <div id="screen">
-    <canvas id="bg" aria-hidden="true"></canvas>
-
     <div class="stage">
       <div class="tilt">
         <div class="lg">
@@ -171,74 +166,11 @@
 
   <script>
     (function () {
-      var c = document.getElementById('bg'), ctx = c.getContext('2d');
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var tilt = document.querySelector('.tilt');
-      var w, h, dpr, flies = [], mouse = null, R = 150, off = false;
-
-      // ---- Soft drifting lights, like mayflies rising at dusk. They flee the pointer. ----
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth; h = window.innerHeight;
-        c.width = w * dpr; c.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var n = Math.round(Math.min(70, Math.max(24, w * h / 25000)));
-        while (flies.length < n) flies.push(spawn(true));
-        flies.length = n;
-      }
-
-      function spawn(anywhere) {
-        return {
-          x: Math.random() * w,
-          y: anywhere ? Math.random() * h : h + 20,
-          r: 1 + Math.random() * 2.2,
-          vy: 0.12 + Math.random() * 0.35,
-          sway: 12 + Math.random() * 30,
-          freq: 0.2 + Math.random() * 0.5,
-          phase: Math.random() * Math.PI * 2,
-          pulse: 0.4 + Math.random() * 0.9,
-          hue: Math.random() < 0.8 ? '96,161,217' : '167,139,250',
-          ox: 0, oy: 0, dvx: 0, dvy: 0
-        };
-      }
-
-      function frame(t) {
-        ctx.clearRect(0, 0, w, h);
-        t = t / 1000;
-        for (var i = 0; i < flies.length; i++) {
-          var f = flies[i];
-          f.y -= f.vy;
-          if (f.y < -20) flies[i] = f = spawn(false);
-          var x = f.x + Math.sin(t * f.freq + f.phase) * f.sway + f.ox;
-          var y = f.y + f.oy;
-          // Flee from the pointer, then ease back to the normal drift.
-          if (mouse) {
-            var dx = x - mouse.x, dy = y - mouse.y, d = Math.sqrt(dx * dx + dy * dy);
-            if (d < R && d > 0.01) {
-              var k = 1 - d / R;
-              k = k * k * 3.2;
-              f.dvx += dx / d * k;
-              f.dvy += dy / d * k;
-            }
-          }
-          f.dvx -= f.ox * 0.004;
-          f.dvy -= f.oy * 0.004;
-          f.dvx *= 0.9;
-          f.dvy *= 0.9;
-          f.ox += f.dvx;
-          f.oy += f.dvy;
-          var a = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(t * f.pulse + f.phase));
-          var g = ctx.createRadialGradient(x, y, 0, x, y, f.r * 6);
-          g.addColorStop(0, 'rgba(' + f.hue + ',' + a + ')');
-          g.addColorStop(1, 'rgba(' + f.hue + ',0)');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(x, y, f.r * 6, 0, Math.PI * 2); ctx.fill();
-        }
-        if (!reduce && !off) requestAnimationFrame(frame);
-      }
+      var w = window.innerWidth, h = window.innerHeight;
 
       window.addEventListener('pointermove', function (e) {
-        mouse = { x: e.clientX, y: e.clientY };
         if (!reduce && e.pointerType !== 'touch') {
           // Subtle 3D tilt of the logo that follows the pointer.
           tilt.style.setProperty('--rx', ((e.clientX / w - 0.5) * 14).toFixed(2));
@@ -246,14 +178,10 @@
         }
       });
       document.addEventListener('pointerleave', function () {
-        mouse = null;
         tilt.style.setProperty('--rx', 0);
         tilt.style.setProperty('--ry', 0);
       });
-      window.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') mouse = null; });
-      window.addEventListener('resize', resize);
-      resize();
-      requestAnimationFrame(frame);
+      window.addEventListener('resize', function () { w = window.innerWidth; h = window.innerHeight; });
 
       // ---- Old-TV switch-off: crackle, collapse to a line, then a dot, then black + faint logo ----
       if (reduce || !Element.prototype.animate) return;
@@ -333,25 +261,43 @@
       }
 
       // The pointer becomes a light that fully illuminates the logo (with a little inertia).
+      // Where it has passed, a trail stays lit for a moment and fades out gradually.
       function pointerLight(wrap, lit) {
         var glow = document.getElementById('cursorlight');
         var lx = 0, ly = 0, lr = 0, tx = -999, ty = -999, tr = 0, R = 230;
+        var trail = [], lastX = null, lastY = 0, last = performance.now(), LIFE = 1500;
         window.addEventListener('pointermove', function (e) {
           if (tr === 0 && lr < 1) { lx = e.clientX; ly = e.clientY; }
           tx = e.clientX; ty = e.clientY; tr = R;
         });
         document.addEventListener('pointerleave', function () { tr = 0; });
         window.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') tr = 0; });
-        (function loop() {
+        (function loop(now) {
+          var dt = Math.min(64, now - last); last = now;
           var rect = wrap.getBoundingClientRect();
           lx += (tx - lx) * 0.2; ly += (ty - ly) * 0.2; lr += (tr - lr) * 0.12;
-          lit.style.setProperty('--mx', (lx - rect.left).toFixed(1) + 'px');
-          lit.style.setProperty('--my', (ly - rect.top).toFixed(1) + 'px');
-          lit.style.setProperty('--lr', Math.max(1, lr).toFixed(1) + 'px');
+          var px = lx - rect.left, py = ly - rect.top;
+          if (lr > 20) {
+            if (lastX === null || Math.hypot(px - lastX, py - lastY) > 14) {
+              trail.push({ x: px, y: py, s: 1, r: lr * 0.55 });
+              lastX = px; lastY = py;
+              if (trail.length > 48) trail.shift();
+            }
+          } else { lastX = null; }
+          var layers = ['radial-gradient(circle ' + Math.max(1, lr).toFixed(1) + 'px at ' + px.toFixed(1) + 'px ' + py.toFixed(1) + 'px, #000 0%, #000 60%, transparent 100%)'];
+          for (var i = trail.length - 1; i >= 0; i--) {
+            var t = trail[i];
+            t.s -= dt / LIFE;
+            if (t.s <= 0) { trail.splice(i, 1); continue; }
+            var a = (t.s * t.s * 0.9).toFixed(3);
+            layers.push('radial-gradient(circle ' + t.r.toFixed(0) + 'px at ' + t.x.toFixed(1) + 'px ' + t.y.toFixed(1) + 'px, rgba(0,0,0,' + a + ') 0%, rgba(0,0,0,' + a + ') 30%, transparent 100%)');
+          }
+          var m = layers.join(',');
+          lit.style.webkitMaskImage = m; lit.style.maskImage = m;
           glow.style.transform = 'translate(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px)';
           glow.style.opacity = Math.min(1, lr / R).toFixed(2);
           requestAnimationFrame(loop);
-        })();
+        })(last);
       }
 
       function collapse() {
@@ -378,7 +324,6 @@
         ], { duration: D, fill: 'forwards' });
 
         a.onfinish = function () {
-          off = true;
           scr.style.display = 'none';
           fin.style.display = 'grid';
           fin.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 2600, delay: 700, easing: 'ease-out', fill: 'forwards' });
