@@ -60,6 +60,7 @@
     main { position: relative; z-index: 1; }
     #film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; z-index: 3;
       opacity: 0; transition: opacity 1.1s ease; pointer-events: none; }
+    #film { background: #0D1117; transition: opacity .7s ease; }
     #film.on { opacity: 1; }
     h1 { font-size: clamp(1.5rem, 4vw, 2.25rem); font-weight: 600; letter-spacing: -0.01em; }
     .sub { margin-top: 0.9rem; color: #A0AEC0; font-size: 1rem; letter-spacing: 0.01em; }
@@ -176,10 +177,10 @@
     (function () {
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var tilt = document.querySelector('.tilt');
-      var w = window.innerWidth, h = window.innerHeight;
+      var w = window.innerWidth, h = window.innerHeight, tiltOn = true;
 
       window.addEventListener('pointermove', function (e) {
-        if (!reduce && e.pointerType !== 'touch') {
+        if (tiltOn && !reduce && e.pointerType !== 'touch') {
           // Subtle 3D tilt of the logo that follows the pointer.
           tilt.style.setProperty('--rx', ((e.clientX / w - 0.5) * 14).toFixed(2));
           tilt.style.setProperty('--ry', (-(e.clientY / h - 0.5) * 10).toFixed(2));
@@ -204,7 +205,19 @@
       // After the logo intro, play the farewell film; when it ends on the logo, switch the TV off.
       // If the film cannot play (autoplay blocked, slow network), switch off anyway.
       function shutdown() { if (done) return; done = true; clearTimeout(guard); crackle(); }
+      // The film opens on the same logo: glide the page logo onto the film's logo, then cross-fade.
+      var FILM_LOGO_W = 560, FILM_START = 0;
       setTimeout(function () {
+        tiltOn = false; tilt.style.setProperty('--rx', 0); tilt.style.setProperty('--ry', 0);
+        var stage = document.querySelector('.stage'), r = stage.getBoundingClientRect();
+        var k = Math.min(w / 1920, h / 1080), sc = FILM_LOGO_W * k / r.width;
+        var dx = w / 2 - (r.left + r.width / 2), dy = h / 2 - (r.top + r.height / 2);
+        stage.animate([{ transform: 'none' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')' }],
+          { duration: 1100, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
+        document.querySelector('main').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: 'ease-out', fill: 'forwards' });
+        setTimeout(startFilm, 1150);
+      }, INTRO);
+      function startFilm() {
         var playing = false;
         film.addEventListener('playing', function () {
           if (playing) return; playing = true;
@@ -215,9 +228,13 @@
         film.addEventListener('ended', function () { setTimeout(shutdown, 900); });
         guard = setTimeout(function () { if (!playing) shutdown(); }, 7000);
         var p;
-        try { film.currentTime = 0; p = film.play(); } catch (e) { shutdown(); return; }
+        try {
+          if (film.readyState >= 1) film.currentTime = FILM_START;
+          else film.addEventListener('loadedmetadata', function () { film.currentTime = FILM_START; }, { once: true });
+          p = film.play();
+        } catch (e) { shutdown(); return; }
         if (p && p.catch) p.catch(function () { if (!playing) shutdown(); });
-      }, INTRO);
+      }
 
       function drawNoise() {
         var img = nctx.createImageData(noise.width, noise.height), d = img.data;
