@@ -102,11 +102,7 @@
   .mob-only { display: none; }
   @media (max-width: 768px) {
     .desk-only { display: none !important; } .mob-only { display: block; }
-    .feature-detail__visual, .feature-detail__bullets, .feature-detail__steps, .positioning__right { display: none !important; }
-    .feature-detail { padding: 22px 0 !important; margin: 0 !important; border-bottom: 1px solid rgba(255,255,255,.06); gap: 0 !important; }
-    .feature-detail__text h3 { font-size: 1.2rem !important; margin-bottom: 8px !important; }
-    .feature-detail__text p { margin-bottom: 0 !important; }
-    .features-detailed .container > .feature-detail:last-child { border-bottom: 0; }
+    section.positioning, .features-detailed__section-label { display: none !important; }
     body[data-tab=details] #product { padding-top: calc(var(--header-height) + 28px + 40px) !important; }
   }
   [data-tab-page][hidden] { display: none !important; }
