@@ -3,221 +3,510 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex">
+  <meta name="description" content="MAYFLY - Ground handling coordination for small & mid airports. Manage aircraft turnarounds, centralize milestones, and reduce radio/phone calls with one unified platform.">
+  <meta name="keywords" content="ground handling, aircraft turnaround, airport operations, aviation software, B2B SaaS">
+  <meta name="author" content="MAYFLY">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MAYFLY">
+  <meta property="og:description" content="B2B SaaS helping ground handlers manage aircraft turnarounds, centralize milestones, and reduce radio/phone calls.">
   <meta name="theme-color" content="#0D1117">
-  <title>MAYFLY - Thank you</title>
-  <link rel="icon" type="image/png" href="assets/logo/Design sans titre (15).png">
+  <title>MAYFLY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=18">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; overflow: hidden; background: #000; }
-    body {
-      color: #FAFAFB;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      text-align: center;
-    }
-
-    /* The "TV screen": everything visible lives in here, so it can be switched off as a whole. */
-    #screen {
-      position: fixed; inset: 0;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 0.9rem;
-      padding: 2rem;
-      background: radial-gradient(ellipse at 50% 60%, #151d2c 0%, #0D1117 70%);
-      transform-origin: 50% 50%;
-    }
-
-    /* ---- Logo stage ---- */
-    .stage { position: relative; z-index: 1; width: min(300px, 72vw); perspective: 900px; }
-    .tilt {
-      position: relative;
-      transform: rotateY(calc(var(--rx, 0) * 1deg)) rotateX(calc(var(--ry, 0) * 1deg));
-      transition: transform 0.25s ease-out;
-    }
-    .lg { position: relative; }
-    .logo { display: block; width: 100%; height: auto; }
-
-    /* Metallic version of the logo, laid over the original. Hidden by default. */
-    .metal-wrap {
-      position: absolute; inset: 0; opacity: 0; pointer-events: none;
-      filter: drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.7))
-              drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6))
-              drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
-    }
-    .metal {
-      position: absolute; inset: 0;
-      -webkit-mask: url("assets/logo/MFLOGO.png") center / 100% 100% no-repeat;
-      mask: url("assets/logo/MFLOGO.png") center / 100% 100% no-repeat;
-      background:
-        linear-gradient(105deg, transparent 47%, rgba(255, 255, 255, 0.95) 50%, transparent 53%),
-        linear-gradient(105deg, transparent 36%, rgba(56, 128, 222, 0.88) 50%, transparent 64%),
-        linear-gradient(180deg,
-          #f7fbff 24.2%, #b4c4d8 37.7%, #8497ae 45.8%, #eaf1f9 47.6%, #a3b4c9 59.3%, #d9e4f0 69.2%);
-      background-size: 300% 100%, 300% 100%, 100% 100%;
-      background-repeat: no-repeat;
-      background-position: 100% 0, 100% 0, 0 0;
-    }
-
-    main { position: relative; z-index: 1; }
-    h1 { font-size: clamp(1.5rem, 4vw, 2.25rem); font-weight: 600; letter-spacing: -0.01em; }
-    .sub { margin-top: 0.9rem; color: #A0AEC0; font-size: 1rem; letter-spacing: 0.01em; }
-
-    /* ---- Old-TV switch-off layers (all hidden until the shutdown starts) ---- */
-    #noise, #scan { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; opacity: 0; }
-    #noise { image-rendering: pixelated; mix-blend-mode: screen; }
-    #scan { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0.35) 1px, transparent 1px, transparent 3px); }
-    #roll {
-      position: fixed; left: 0; right: 0; top: 0; height: 22vh; z-index: 5; pointer-events: none; opacity: 0;
-      background: linear-gradient(to bottom, transparent, rgba(180, 200, 230, 0.11) 50%, transparent);
-    }
-    #flash {
-      position: fixed; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; z-index: 6;
-      background: #fff; border-radius: 3px; opacity: 0; pointer-events: none;
-      box-shadow: 0 0 14px 4px rgba(170, 210, 255, 0.85), 0 0 50px 10px rgba(96, 161, 217, 0.45);
-    }
-    /* ---- Groupe Cadiot, revealed on a light screen once the TV is off ---- */
-    #gcs {
-      position: fixed; inset: 0; z-index: 3; display: none; place-items: center; overflow: hidden;
-      background: radial-gradient(ellipse at 50% 55%, #ffffff 0%, #f2f5f9 55%, #e4eaf1 100%);
-      transform-origin: 50% 50%;
-    }
-    #gcs .glow { position: absolute; left: 50%; top: 50%; border-radius: 50%; pointer-events: none; }
-    #gcs .g1 { width: 80vmax; height: 80vmax; margin: -40vmax 0 0 -40vmax; background: radial-gradient(closest-side, rgba(96, 161, 217, .16), transparent); animation: drift1 22s ease-in-out infinite alternate; }
-    #gcs .g2 { width: 64vmax; height: 64vmax; margin: -32vmax 0 0 -32vmax; background: radial-gradient(closest-side, rgba(150, 186, 232, .22), transparent); animation: drift2 27s ease-in-out infinite alternate; }
-    .gcl {
-      position: relative; display: block; width: min(275px, 66vw); height: auto;
-      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 44%, transparent 56%, transparent 100%);
-      mask-image: linear-gradient(90deg, #000 0, #000 44%, transparent 56%, transparent 100%);
-      -webkit-mask-size: 300% 100%; mask-size: 300% 100%;
-      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-      -webkit-mask-position: 85% 0; mask-position: 85% 0;
-    }
-    #gcs.on .gcl { animation: reveal2 1.6s cubic-bezier(.65, 0, .35, 1) 1.3s both; }
-    .gclink { position: relative; display: block; cursor: pointer; transition: opacity .25s ease; }
-    .gclink:hover { opacity: .78; }
-    #gcs { grid-template-rows: 1fr; }
-    .gcurl { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); color: #6b7686; font: 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .02em; text-decoration: none; opacity: 0; transition: color .2s; }
-    .gcurl:hover { color: #0f1b2d; }
-    #gcs.on .gcurl { animation: fadeUrl .8s ease 2.6s forwards; }
-    @keyframes fadeUrl { to { opacity: 1; } }
-    @keyframes reveal2 {
-      from { -webkit-mask-position: 85% 0; mask-position: 85% 0; }
-      to   { -webkit-mask-position: 15% 0; mask-position: 15% 0; }
-    }
-    @media (prefers-reduced-motion: reduce) { #gcs .glow { animation: none; } }
-    @keyframes drift1 { from { transform: translate(-18vw, -10vh) scale(1); } to { transform: translate(16vw, 12vh) scale(1.08); } }
-    @keyframes drift2 { from { transform: translate(20vw, 14vh) scale(1.05); } to { transform: translate(-14vw, -12vh) scale(.95); } }
-
-    /* ---- Intro sequence (skipped with reduced motion) ---- */
-    @media (prefers-reduced-motion: no-preference) {
-      .lg {
-        -webkit-mask-image: linear-gradient(90deg, #000 0, #000 44%, transparent 56%, transparent 100%);
-        mask-image: linear-gradient(90deg, #000 0, #000 44%, transparent 56%, transparent 100%);
-        -webkit-mask-size: 300% 100%; mask-size: 300% 100%;
-        -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-        animation: reveal 1.5s cubic-bezier(.65, 0, .35, 1) 0.5s both;
-      }
-
-      /* 10 s loop: steel logo -> light turns it blue -> back to the original logo. */
-      .metal-wrap { animation: metal 10s ease-in-out -0.1s infinite; }
-      .metal { animation: sweep 10s linear -0.1s infinite; }
-
-      h1 { animation: rise 1.1s cubic-bezier(.2, .7, .2, 1) 2.3s both; }
-      .sub { animation: rise 1.1s cubic-bezier(.2, .7, .2, 1) 2.55s both; }
-
-    }
-
-    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes reveal {
-      from { -webkit-mask-position: 80% 0; mask-position: 80% 0; }
-      to   { -webkit-mask-position: 20% 0; mask-position: 20% 0; }
-    }
-    @keyframes metal {
-      0%   { opacity: 0; }
-      6%   { opacity: 1; }
-      40%  { opacity: 1; }
-      50%  { opacity: 0; }
-      100% { opacity: 0; }
-    }
-    @keyframes sweep {
-      0%, 21% { background-position: 100% 0, 100% 0, 0 0; }
-      37%, 100% { background-position: 0% 0, 0% 0, 0 0; }
-    }
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(12px); filter: blur(8px); }
-      to   { opacity: 1; transform: none; filter: none; }
-    }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: local("Inter"), url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: local("Inter"), url("assets/fonts/inter-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: local("Inter"), url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: local("Inter"), url("assets/fonts/inter-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 800; font-display: swap; src: local("Inter"), url("assets/fonts/inter-latin-800-normal.woff2") format("woff2"); }
+  .nav__link.is-active { color: var(--color-text, #fff); }
+  .closed-bar { position: fixed; top: var(--header-height); left: 0; right: 0; z-index: 999; height: 34px; display: flex; align-items: center; justify-content: center; padding: 0 16px; font-size: 13px; color: #A0AEC0; background: rgba(22, 28, 40, .92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,.06); text-align: center; }
+  .hero, section[data-tab-page]:not(.hero) { scroll-margin-top: 110px; }
+  .hero { padding-top: calc(var(--header-height) + 34px); }
+  section.positioning[data-tab-page], section#pilot, section#contact { padding-top: calc(var(--space-4xl) + 34px); }
+  @media (max-width: 480px) { .closed-bar { font-size: 12px; height: 40px; line-height: 1.3; } }
+  [data-tab-page][hidden] { display: none !important; }
+  .closing-note { margin-top: 28px; display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: #8b949e; border: 1px solid rgba(255,255,255,.08); border-radius: 999px; padding: 7px 14px; }
+  .closing-note::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #8b949e; }
+  .pilot__grid--two { grid-template-columns: repeat(2, 1fr); max-width: 760px; margin-left: auto; margin-right: auto; }
+  .pilot__grid a.pilot__card { text-decoration: none; color: inherit; transition: border-color .2s, transform .2s; }
+  .pilot__grid a.pilot__card:hover { border-color: rgba(88,166,255,.35); transform: translateY(-2px); }
+  .pilot__subhead { text-align: center; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #8b949e; margin: 8px 0 24px; }
+  .footer__gc img { height: 26px; width: auto; display: block; opacity: .85; transition: opacity .2s; }
+  .footer__gc:hover img { opacity: 1; }
+  @media (max-width: 768px) { .pilot__grid--two { grid-template-columns: 1fr; } }
   </style>
+  <link rel="icon" type="image/png" href="assets/logo/Design sans titre (15).png">
 </head>
 <body>
-  <div id="screen">
-    <div class="stage">
-      <div class="tilt">
-        <div class="lg">
-          <img class="logo" src="assets/logo/MFLOGO.png" alt="MAYFLY" width="400" height="120">
-          <div class="metal-wrap" aria-hidden="true"><div class="metal"></div></div>
+
+  <header class="header">
+    <nav class="nav container">
+      <div class="nav__logo" aria-hidden="true">
+        <img src="assets/logo/MFLOGO.png" alt="" width="160" height="56">
+      </div>
+      <ul class="nav__links" id="nav-links">
+        <li><a href="#home" class="nav__link" data-tab="home" data-i18n="x.nav.home">Home</a></li>
+        <li><a href="#features" class="nav__link" data-tab="features" data-i18n="nav.features">Features</a></li>
+        <li><a href="#pilot" class="nav__link" data-tab="pilot" data-i18n="x.nav.pilot">Pilot station</a></li>
+        <li><a href="#contact" class="nav__link" data-tab="contact">Contact</a></li>
+      </ul>
+      <div class="nav__right">
+        <button class="nav__lang-toggle" id="lang-toggle-btn" type="button" onclick="window.mayfly_i18n.applyLang(window.mayfly_i18n.getLang()==='en'?'fr':'en')">EN</button>
+        <button class="nav__toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+  <div class="closed-bar" role="note"><span data-i18n="x.bar">MAYFLY ceased operations in 2026. Thank you to everyone who took part in it.</span></div>
+<section class="hero" id="hero" data-tab-page="home">
+    <div class="hero__bg">
+      <div class="hero__particles"><div class="hero__particle"></div><div class="hero__particle"></div><div class="hero__particle"></div><div class="hero__particle"></div><div class="hero__particle"></div></div>
+      <div class="hero__runway"></div>
+    </div>
+    <div class="container hero__content">
+      <div class="hero__text">
+        <h1 class="hero__title" data-i18n="hero.title" data-i18n-html="1">Ground Handling operations,<br><span class="text-gradient">finally in one place.</span></h1>
+        <p class="hero__subtitle" data-i18n="hero.subtitle">MAYFLY centralizes operational data into a single source of truth for airport operations, helping teams stay aligned in real time.</p>
+        <div class="hero__actions">
+          <a href="#features" class="btn btn--secondary" data-i18n="x.hero.cta">What MAYFLY did</a>
+          <a href="#contact" class="hero__see-more" data-i18n="x.hero.contact">Get in touch &rarr;</a>
+        </div>
+      </div>
+      <div class="hero__mockup">
+        <div class="mockup-card">
+          <div class="mockup-card__header">
+            <span class="mockup-card__title">Live Turnaround Status <span class="live-dot"></span></span>
+            <span class="mockup-card__status">In Progress</span>
+          </div>
+          <div class="mockup-card__flight">
+            <div class="mockup-card__flight-icon mockup-card__flight-icon--img"><img src="assets/logo/BA.png" alt="British Airways" width="32" height="32"></div>
+            <div class="mockup-card__flight-info"><h4>BA 8173 &bull; BRS &rarr; LYS</h4><p>A320 &bull; Gate C14</p></div>
+          </div>
+          <div class="mockup-card__timing"><span>SOBT 15:00</span><span>&bull;</span><span>EOBT 15:18</span><span class="mockup-card__delay">(+00:18)</span></div>
+          <div class="mockup-card__milestones-wrapper"><div class="mockup-card__milestones" id="milestones-container"></div></div>
+          <p class="mockup-card__disclaimer">*Demo data</p>
         </div>
       </div>
     </div>
-
-    <main>
-      <h1>Thank you for your support.</h1>
-      <p class="sub">MAYFLY is ceasing operations.</p>
-    </main>
+  </section>
+<section class="positioning section" data-tab-page="features">
+    <div class="container">
+      <div class="positioning__content reveal">
+        <div class="positioning__left">
+          <span class="positioning__label" data-i18n="pos.label">What is a turnaround?</span>
+          <p class="positioning__intro" data-i18n="pos.intro">Everything that happens between block on and block off. Mayfly covers this entire scope, giving every team a shared, real-time view of the operation.</p>
+        </div>
+        <div class="positioning__right">
+          <div class="positioning__point">
+            <span class="positioning__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+            <p data-i18n="pos.p1">Each agent gets a dedicated interface, whether on the apron with a phone or in the office on a desktop.</p>
+          </div>
+          <div class="positioning__point">
+            <span class="positioning__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <p data-i18n="pos.p2">Operational documents (Loadsheet, Loading Instruction Report, Final Flight Report) are generated automatically, reducing calculation and input errors.</p>
+          </div>
+          <div class="positioning__point">
+            <span class="positioning__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>
+            <p data-i18n="pos.p3">Fast deployment on a station, intuitive onboarding: teams are operational within hours.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+<section class="features-detailed section" id="features" data-tab-page="features">
+    <div class="container">
+      <div class="features-detailed__section-label reveal">
+        <span data-i18n="feat.during">During the turnaround</span>
+        <span class="features-detailed__line"></span>
+      </div>
+<div class="feature-detail reveal" id="feature-flights">
+        <div class="feature-detail__text">
+          <span class="feature-detail__number" data-i18n="f01.num">01 / Real-time flight view</span>
+          <h3 data-i18n="f01.title">See every flight, in the state it's really in</h3>
+          <p data-i18n="f01.desc">Flights are organised by what they need right now: inbound, on the ground, or departed. Each one shows its flight number, airline, aircraft, route, scheduled and estimated times, and stand. Status moves on its own as the turnaround progresses.</p>
+          <ul class="feature-detail__bullets">
+            <li data-i18n="f01.b1">Works on mobile and desktop: field agents view and update directly from their phone</li>
+            <li data-i18n="f01.b2">Refreshes continuously with a live connection indicator you can trust</li>
+          </ul>
+        </div>
+        <div class="feature-detail__visual">
+          <div class="feature-detail__card" id="flight-view-card">
+            <div class="feature-detail__tabs" id="flight-tabs">
+              <span class="feature-detail__tab feature-detail__tab--active" data-tab="onground">On ground &bull; 3</span>
+              <span class="feature-detail__tab" data-tab="arrivals">Arrivals &bull; 3</span>
+              <span class="feature-detail__tab" data-tab="departed">Departed &bull; 3</span>
+              <span class="feature-detail__tab-live"><span class="live-dot-small"></span> Live</span>
+            </div>
+            <div class="feature-detail__flight-list" id="flight-list"></div>
+          </div>
+        </div>
+      </div>
+<div class="feature-detail feature-detail--reverse reveal" id="feature-milestones">
+        <div class="feature-detail__text">
+          <span class="feature-detail__number" data-i18n="f02.num">02 / Operational milestones (A-CDM)</span>
+          <h3 data-i18n="f02.title">One timestamp updates everyone</h3>
+          <p data-i18n="f02.desc">Agents log the key moments of the turnaround: landing, block on, unloading, cleaning, boarding, doors, loading, block off, take-off. Correct a mistaken entry in a tap. The rest follows on its own.</p>
+          <ul class="feature-detail__bullets">
+            <li data-i18n="f02.b1">Estimated departure recomputed from the real block-on and each airline's minimum ground time</li>
+            <li data-i18n="f02.b2">Flight advances state automatically and pushes the change to everyone on the team</li>
+          </ul>
+        </div>
+        <div class="feature-detail__visual">
+          <div class="feature-detail__card">
+            <div class="feature-detail__card-header-row">
+              <span class="feature-detail__card-label">Turnaround milestones</span>
+              <span class="feature-detail__etd-badge">EOBT 15:18 <span class="text-danger">+18</span></span>
+            </div>
+            <div class="feature-detail__timeline">
+              <div class="feature-detail__timeline-line"></div>
+              <div class="feature-detail__timeline-item feature-detail__timeline-item--done"><span class="feature-detail__timeline-dot feature-detail__timeline-dot--done"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><span class="feature-detail__timeline-label">LANDING</span><span class="feature-detail__timeline-time">14:24</span></div>
+              <div class="feature-detail__timeline-item feature-detail__timeline-item--done"><span class="feature-detail__timeline-dot feature-detail__timeline-dot--done"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><span class="feature-detail__timeline-label">BLOCK ON</span><span class="feature-detail__timeline-time">14:32</span></div>
+              <div class="feature-detail__timeline-item feature-detail__timeline-item--active"><span class="feature-detail__timeline-dot feature-detail__timeline-dot--active"></span><span class="feature-detail__timeline-label feature-detail__timeline-label--active">DISEMBARKING START</span><span class="feature-detail__timeline-time feature-detail__timeline-time--active">now</span></div>
+              <div class="feature-detail__timeline-item feature-detail__timeline-item--pending"><span class="feature-detail__timeline-dot feature-detail__timeline-dot--pending"></span><span class="feature-detail__timeline-label">DISEMBARKING END</span></div>
+              <div class="feature-detail__timeline-item feature-detail__timeline-item--pending"><span class="feature-detail__timeline-dot feature-detail__timeline-dot--pending"></span><span class="feature-detail__timeline-label">CLEANING</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+<div class="feature-detail reveal" id="feature-team">
+        <div class="feature-detail__text">
+          <span class="feature-detail__number" data-i18n="f03.num">03 / Team coordination</span>
+          <h3 data-i18n="f03.title">A crew on every flight, no phone tag</h3>
+          <p data-i18n="f03.desc">Supervisors assign a ground dispatcher, a passenger agent, a ramp agent and an operations agent to each transit. Agents only see the flights that are theirs; supervisors see the whole station.</p>
+          <ul class="feature-detail__bullets">
+            <li data-i18n="f03.b1">A dedicated message thread per flight, visible only to its crew and supervisors</li>
+            <li data-i18n="f03.b2">Flight notes to record a delay, a special operation or an airline instruction</li>
+          </ul>
+        </div>
+        <div class="feature-detail__visual">
+          <div class="feature-detail__card" id="chat-card">
+            <div class="feature-detail__team-badges">
+              <span class="feature-detail__team-badge feature-detail__team-badge--dispatch">Dispatch &bull; M. Roux</span>
+              <span class="feature-detail__team-badge feature-detail__team-badge--pax">Pax &bull; L. Diaz</span>
+              <span class="feature-detail__team-badge feature-detail__team-badge--ramp">Ramp &bull; K. Owusu</span>
+              <span class="feature-detail__team-badge feature-detail__team-badge--ops">Ops &bull; S. Berg</span>
+            </div>
+            <div class="feature-detail__chat" id="chat-messages"></div>
+            <div class="feature-detail__chat-input">
+              <input type="text" id="chat-input" placeholder="Message the crew as Supervisor..." maxlength="200">
+              <button class="feature-detail__chat-send" id="chat-send-btn" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+<div class="feature-detail feature-detail--reverse reveal" id="feature-pax">
+        <div class="feature-detail__text">
+          <span class="feature-detail__number" data-i18n="f04.num">04 / Passenger operations</span>
+          <h3 data-i18n="f04.title">From check-in counts to the final figures</h3>
+          <p data-i18n="f04.desc">The passenger agent enters booked, checked-in and bag counts, confirms the high-load estimate once check-in closes, and locks the final figures before departure.</p>
+          <ul class="feature-detail__bullets">
+            <li data-i18n="f04.b1">Track wheelchairs, unaccompanied minors, reduced mobility, animals and medical needs in one place</li>
+            <li data-i18n="f04.b2">Load recommendations recalculated automatically whenever passenger or bag counts change</li>
+          </ul>
+        </div>
+        <div class="feature-detail__visual">
+          <div class="feature-detail__card pax-card-v2" id="pax-card">
+            <div class="pax-v2__flight-row">
+              <span class="pax-v2__flight-logo"><img src="assets/logo/BA.png" alt="BA" width="16" height="16"></span>
+              <span class="pax-v2__flight-code">BA 8173 &bull; BRS &rarr; LYS</span>
+            </div>
+            <div class="pax-v2__steps">
+              <button class="pax-v2__step pax-v2__step--active" id="pax-step-checkin" type="button">Check-in closed</button>
+              <span class="pax-v2__step-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+              <button class="pax-v2__step pax-v2__step--muted" id="pax-step-final" type="button">Final confirmed</button>
+            </div>
+            <div class="pax-v2__grid" id="pax-grid">
+              <div class="pax-v2__metric">
+                <span class="pax-v2__metric-value" id="pax-m1-val">168</span>
+                <span class="pax-v2__metric-label" id="pax-m1-label">Booked</span>
+              </div>
+              <div class="pax-v2__metric">
+                <span class="pax-v2__metric-value" id="pax-m2-val">154</span>
+                <span class="pax-v2__metric-label" id="pax-m2-label">Checked in</span>
+                <span class="pax-v2__metric-delta" id="pax-delta-pax" style="display:none">-2</span>
+              </div>
+              <div class="pax-v2__metric">
+                <span class="pax-v2__metric-value" id="pax-m3-val">131</span>
+                <span class="pax-v2__metric-label" id="pax-m3-label">Bags</span>
+                <span class="pax-v2__metric-delta" id="pax-delta-bags" style="display:none">-3</span>
+              </div>
+            </div>
+            <div class="pax-v2__progress">
+              <div class="pax-v2__progress-track">
+                <div class="pax-v2__progress-fill" id="pax-progress-bar" style="width: 91.7%"></div>
+              </div>
+              <span class="pax-v2__progress-label" id="pax-progress-label">154 / 168 checked in</span>
+            </div>
+            <div class="pax-v2__tags">
+              <span class="pax-v2__tag">2 &times; WCHC</span>
+              <span class="pax-v2__tag">1 &times; UM</span>
+            </div>
+            <div class="pax-v2__footer" id="boarding-banner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span class="pax-v2__footer-label" id="boarding-label">Estimated boarding in</span>
+              <span class="pax-v2__footer-value" id="boarding-value">08:35</span>
+            </div>
+          </div>
+        </div>
+      </div>
+<div class="feature-detail reveal" id="feature-loading">
+        <div class="feature-detail__text">
+          <span class="feature-detail__number" data-i18n="f05.num">05 / Load distribution</span>
+          <h3 data-i18n="f05.title">From recommendation to loaded, in three steps</h3>
+          <p data-i18n="f05.desc">The system proposes a hold-by-hold distribution based on passenger and bag counts, following each airline's own distribution rules. The ramp agent adjusts it, then confirms what was actually loaded.</p>
+          <div class="feature-detail__steps">
+            <div class="feature-detail__step"><span class="feature-detail__step-id">V1</span><span class="feature-detail__step-name">Instruction</span><span class="feature-detail__step-desc" data-i18n="f05.v1">Recommended split per airline rules</span></div>
+            <div class="feature-detail__step"><span class="feature-detail__step-id">V2</span><span class="feature-detail__step-name">Check-in</span><span class="feature-detail__step-desc" data-i18n="f05.v2">Real quantities at the counter</span></div>
+            <div class="feature-detail__step"><span class="feature-detail__step-id">V3</span><span class="feature-detail__step-name" data-i18n="f05.v3name">Loaded</span><span class="feature-detail__step-desc" data-i18n="f05.v3">Actual load confirmed at door closure</span></div>
+          </div>
+        </div>
+        <div class="feature-detail__visual">
+          <div class="feature-detail__card">
+            <div class="feature-detail__load-progress">
+              <div class="feature-detail__load-step feature-detail__load-step--done"><span class="feature-detail__load-dot feature-detail__load-dot--done">V1</span><span>Instruction</span></div>
+              <span class="feature-detail__load-connector feature-detail__load-connector--done"></span>
+              <div class="feature-detail__load-step feature-detail__load-step--active"><span class="feature-detail__load-dot feature-detail__load-dot--active">V2</span><span>Check-in</span></div>
+              <span class="feature-detail__load-connector"></span>
+              <div class="feature-detail__load-step feature-detail__load-step--pending"><span class="feature-detail__load-dot feature-detail__load-dot--pending">V3</span><span data-i18n="f05.v3name">Loaded</span></div>
+            </div>
+            <div class="feature-detail__hold-list">
+              <div class="feature-detail__hold"><div class="feature-detail__hold-header"><span>Hold 1 Fwd</span><span class="feature-detail__hold-weight">56 pcs &bull; 1 232 kg</span></div><div class="feature-detail__hold-bar"><div class="feature-detail__hold-bar-fill" style="width:68%"></div></div></div>
+              <div class="feature-detail__hold"><div class="feature-detail__hold-header"><span>Hold 3 Aft</span><span class="feature-detail__hold-weight">44 pcs &bull; 968 kg</span></div><div class="feature-detail__hold-bar"><div class="feature-detail__hold-bar-fill" style="width:52%"></div></div></div>
+              <div class="feature-detail__hold"><div class="feature-detail__hold-header"><span>Hold 4 Bulk</span><span class="feature-detail__hold-weight">19 pcs &bull; 418 kg</span></div><div class="feature-detail__hold-bar"><div class="feature-detail__hold-bar-fill" style="width:24%"></div></div></div>
+            </div>
+            <div class="feature-detail__loadsheet-available">
+              <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z" stroke="#F87171" stroke-width="1.5"/><path d="M14 2v6h6" stroke="#F87171" stroke-width="1.5"/><text x="12" y="17" text-anchor="middle" font-size="6" font-weight="700" fill="#F87171" font-family="Inter,sans-serif">PDF</text></svg>
+              Loadsheet available
+            </div>
+          </div>
+        </div>
+      </div>
+<div class="feature-detail feature-detail--reverse reveal" id="feature-parking">
+        <div class="feature-detail__text">
+          <span class="feature-detail__number" data-i18n="f06.num">06 / Stand management</span>
+          <h3 data-i18n="f06.title">Right aircraft, right stand, right time</h3>
+          <p data-i18n="f06.desc">A schedule view lays out every stand over time and flags conflicts before they bite. Assign by drag-and-drop, respect each stand's constraints, or ask for an automatic layout that makes the most of the apron.</p>
+          <ul class="feature-detail__bullets">
+            <li data-i18n="f06.b1">Alerts for overlapping windows, wrong aircraft size, night restrictions</li>
+            <li data-i18n="f06.b2">Timeline view per stand to plan ahead for rotations and overnight parking</li>
+          </ul>
+        </div>
+        <div class="feature-detail__visual">
+          <div class="feature-detail__card" id="gantt-card">
+            <div class="feature-detail__card-header-row" style="margin-bottom:14px">
+              <span class="feature-detail__card-label">Stand schedule</span>
+              <button class="feature-detail__suggest-btn" id="suggest-allocation-btn"><svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Suggest allocation</button>
+            </div>
+            <div class="feature-detail__gantt" id="gantt-chart">
+              <div class="feature-detail__gantt-row" data-row="10A"><span class="feature-detail__gantt-label">10A</span><div class="feature-detail__gantt-track" id="track-10A"></div></div>
+              <div class="feature-detail__gantt-row" data-row="11A"><span class="feature-detail__gantt-label">11A</span><div class="feature-detail__gantt-track" id="track-11A"></div></div>
+              <div class="feature-detail__gantt-row" data-row="12A"><span class="feature-detail__gantt-label">12A</span><div class="feature-detail__gantt-track" id="track-12A"></div></div>
+            </div>
+            <div class="feature-detail__conflict-alert" id="gantt-alert"><span class="feature-detail__conflict-dot"></span><span id="gantt-alert-text">1 conflict on stand 10A</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+<section class="capabilities section" id="product" data-tab-page="features">
+    <div class="container">
+      <div class="capabilities__header reveal"><span data-i18n="cap.header">Everything else the station runs on</span><span class="capabilities__line"></span></div>
+      <div class="capabilities__carousel-wrapper reveal">
+        <button class="capabilities__arrow capabilities__arrow--left" id="carousel-prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="capabilities__arrow capabilities__arrow--right" id="carousel-next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="capabilities__carousel" id="capabilities-carousel">
+          <article class="capability-card"><div class="capability-card__icon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div><h4 data-i18n="cap.c1.t">Ground service requests</h4><p data-i18n="cap.c1.d">Raise fuelling, cleaning, de-icing, water or other requests from the flight, set a priority, and the operations team accepts or declines in real time.</p></article>
+          <article class="capability-card"><div class="capability-card__icon"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></div><h4 data-i18n="cap.c2.t">Team planning</h4><p data-i18n="cap.c2.d">A lane per agent shows their flights across the day, colour-coded by role, so supervisors can read workload at a glance and rebalance before anyone is overloaded.</p></article>
+          <article class="capability-card"><div class="capability-card__icon"><svg viewBox="0 0 24 24"><path d="M9 20l-5.5 2.5V6L9 3.5m0 16.5l6-2.5m-6 2.5V3.5m6 14l5.5 2.5V6L15 3.5m0 14V3.5m0 0L9 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div><h4 data-i18n="cap.c3.t">Airport map</h4><p data-i18n="cap.c3.d">See the airport layout with stands and live aircraft positions. Supervisors can take operational actions directly from the map.</p></article>
+          <article class="capability-card"><div class="capability-card__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div><h4 data-i18n="cap.c4.t">IATA delay codes</h4><p data-i18n="cap.c4.d">Delay codes are automatically determined from the IATA reference list and each airline's specific codes. A determination tool guides agents in selecting the right codes based on what happened during the turnaround.</p></article>
+          <article class="capability-card"><div class="capability-card__icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></div><h4 data-i18n="cap.c5.t">Multi-station</h4><p data-i18n="cap.c5.d">Each airport is an isolated station with its own data, users and configuration. Platform administrators get a consolidated view across all their stations.</p></article>
+          <article class="capability-card"><div class="capability-card__icon"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="2" width="14" height="20" rx="2" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="18" x2="12" y2="18.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h4 data-i18n="cap.c6.t">Mobile &amp; field-ready</h4><p data-i18n="cap.c6.d">Apron agents get a dedicated mobile interface optimised for quick input. Supervisors and managers work from a full desktop interface tailored to their needs.</p></article>
+          <article class="capability-card"><div class="capability-card__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="currentColor" stroke-width="1.8"/><path d="M14 2v6h6" stroke="currentColor" stroke-width="1.8"/><path d="M9 15l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4 data-i18n="cap.c7.t">Auto-generated documents</h4><p data-i18n="cap.c7.d">Loadsheet, LIR and loading documents are produced automatically from entered data, eliminating calculation errors and double entry.</p></article>
+          <article class="capability-card"><div class="capability-card__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="1.8"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4 data-i18n="cap.c8.t">EASA compliance</h4><p data-i18n="cap.c8.d">Designed in compliance with EASA EU regulation 2025/20. Operational data archiving is built in natively for full traceability.</p></article>
+          <article class="capability-card"><div class="capability-card__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4 data-i18n="cap.c9.t">Fast deployment</h4><p data-i18n="cap.c9.d">A station is operational within days. The intuitive interface enables rapid onboarding for agents, without heavy training programs.</p></article>
+        </div>
+      </div>
+    </div>
+  </section>
+<section class="roles section" id="roles" data-tab-page="features">
+    <div class="container">
+      <div class="roles__content reveal">
+        <div class="roles__intro">
+          <span class="roles__label" data-i18n="roles.label">Access by role</span>
+          <h2 data-i18n="roles.title">Everyone sees what they need, nothing more</h2>
+          <p data-i18n="roles.desc">Roles scope what each person can see and do. Station admins manage users, airlines and airport configuration; platform admins oversee every station.</p>
+        </div>
+        <div class="roles__table">
+          <div class="roles__row"><div class="roles__role">Ground Dispatcher</div><div class="roles__scope" data-i18n="roles.r1">Milestone tracking, service requests, loading/unloading instruction support, mass and balance editing</div></div>
+          <div class="roles__row"><div class="roles__role">Passenger Agent</div><div class="roles__scope" data-i18n="roles.r2">Passenger and baggage data, SSR tracking, check-in monitoring and boarding coordination</div></div>
+          <div class="roles__row"><div class="roles__role">Ramp Agent</div><div class="roles__scope" data-i18n="roles.r3">Loading instruction report, baggage distribution, loadsheet confirmation</div></div>
+          <div class="roles__row"><div class="roles__role">Operations Agent</div><div class="roles__scope" data-i18n="roles.r4">Service requests, equipment coordination, operational message management (MVT, SLOT, ED, etc)</div></div>
+          <div class="roles__row roles__row--highlight"><div class="roles__role">Supervisor</div><div class="roles__scope" data-i18n="roles.r5">Full station visibility, team assignments, workload management</div></div>
+          <div class="roles__row roles__row--highlight"><div class="roles__role">Station Manager</div><div class="roles__scope" data-i18n="roles.r6">User management, airline configuration, airport setup, billing</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+<section class="security section" id="security" data-tab-page="features">
+    <div class="container">
+      <div class="reveal"><h2 data-i18n="sec.title" data-i18n-html="1">Built for<br><span class="text-gradient">regulated environments</span></h2></div>
+      <div class="security__badges reveal-stagger">
+        <div class="security__badge"><div class="security__badge-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div><span class="security__badge-title" data-i18n="sec.s1.t">Isolated stations</span><span class="security__badge-text" data-i18n="sec.s1.d">Data, users and configuration are separated per airport. A field team never sees another station's operation.</span></div></div>
+        <div class="security__badge"><div class="security__badge-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><span class="security__badge-title" data-i18n="sec.s2.t">Scoped access</span><span class="security__badge-text" data-i18n="sec.s2.d">Every role only reaches the flights and actions it owns. Admins grant and revoke access as crews change.</span></div></div>
+        <div class="security__badge"><div class="security__badge-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div><span class="security__badge-title" data-i18n="sec.s3.t">One live source of truth</span><span class="security__badge-text" data-i18n="sec.s3.d">Every change propagates to the whole crew at once, so no two people are ever acting on different numbers.</span></div></div>
+      </div>
+    </div>
+  </section>
+<section class="pilot section" id="pilot" data-tab-page="pilot">
+    <div class="container">
+      <div class="pilot__content reveal">
+        <div class="pilot__header">
+          <span class="pilot__badge" data-i18n="x.pilot.badge">Programme closed</span>
+          <h2 data-i18n="x.pilot.title" data-i18n-html="1">What a pilot station<br><span class="text-gradient-violet">was meant to look like.</span></h2>
+          <p class="pilot__subtitle" data-i18n="x.pilot.subtitle"></p>
+        </div>
+        <p class="pilot__subhead" data-i18n="x.pilot.week">The week</p>
+        <div class="pilot__grid">
+          <div class="pilot__card">
+            <div class="pilot__card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <h4 data-i18n="x.pw1.t"></h4>
+            <p data-i18n="x.pw1.d"></p>
+          </div>
+          <div class="pilot__card">
+            <div class="pilot__card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+            <h4 data-i18n="x.pw2.t"></h4>
+            <p data-i18n="x.pw2.d"></p>
+          </div>
+          <div class="pilot__card">
+            <div class="pilot__card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <h4 data-i18n="x.pw3.t"></h4>
+            <p data-i18n="x.pw3.d"></p>
+          </div>
+        </div>
+        <p class="pilot__subhead" data-i18n="x.pilot.frame">The framework</p>
+        <div class="pilot__grid">
+          <div class="pilot__card">
+            <div class="pilot__card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+            <h4 data-i18n="x.pf1.t"></h4>
+            <p data-i18n="x.pf1.d"></p>
+          </div>
+          <div class="pilot__card">
+            <div class="pilot__card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <h4 data-i18n="x.pf2.t"></h4>
+            <p data-i18n="x.pf2.d"></p>
+          </div>
+          <div class="pilot__card">
+            <div class="pilot__card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></div>
+            <h4 data-i18n="x.pf3.t"></h4>
+            <p data-i18n="x.pf3.d"></p>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+<section class="pilot section" id="contact" data-tab-page="contact">
+    <div class="container">
+      <div class="pilot__content reveal">
+        <div class="pilot__header">
+          <span class="pilot__badge">Contact</span>
+          <h2 data-i18n="x.contact.title" data-i18n-html="1">Get in touch</h2>
+          <p class="pilot__subtitle" data-i18n="x.contact.subtitle"></p>
+        </div>
+        <div class="pilot__grid pilot__grid--two">
+          <a class="pilot__card" href="https://www.linkedin.com/in/romaincadiot/" target="_blank" rel="noopener noreferrer">
+            <div class="pilot__card-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></div>
+            <h4>Romain Cadiot</h4>
+            <p data-i18n="x.contact.li">Founder of MAYFLY. Write to me on LinkedIn.</p>
+          </a>
+          <a class="pilot__card" href="https://www.groupecadiot.com">
+            <div class="pilot__card-icon"><img src="assets/logo/iconesvg.svg" alt="" width="26" height="26"></div>
+            <h4>Groupe Cadiot</h4>
+            <p data-i18n="x.contact.gc">The holding company behind MAYFLY. groupecadiot.com</p>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+<footer class="footer">
+    <div class="container">
+      <div class="footer__bottom">
+        <div class="footer__logo"><img src="assets/logo/iconesvg.svg" alt="MAYFLY" width="24" height="24"><span class="footer__copy">&copy; 2026 MAYFLY</span></div>
+        <div class="footer__links-center"><a href="#home" class="footer__link" data-i18n="x.nav.home">Home</a><a href="#features" class="footer__link" data-i18n="nav.features">Features</a><a href="#pilot" class="footer__link" data-i18n="x.nav.pilot">Pilot station</a><a href="#contact" class="footer__link">Contact</a></div>
+        <div class="footer__right"><a class="footer__gc" href="https://www.groupecadiot.com" aria-label="Groupe Cadiot"><img src="assets/logo/groupe-cadiot-white.svg" alt="Groupe Cadiot"></a></div>
+      </div>
+    </div>
+  </footer>
+<div class="modal-overlay" id="ea-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-labelledby="ea-modal-title">
+      <button class="modal__close" id="ea-modal-close" aria-label="Close">&times;</button>
+      <div class="modal__header">
+        <h3 class="modal__title" id="ea-modal-title">Request Early Access</h3>
+        <p class="modal__subtitle">Leave your details and we'll get back to you, or email us at <a href="mailto:contact@mayfly.pro" style="color:var(--color-primary)">contact@mayfly.pro</a>.</p>
+      </div>
+      <form id="ea-form" class="modal__form" novalidate>
+        <div class="modal__row">
+          <div class="modal__field">
+            <label for="ea-firstname">First name <span class="modal__req">*</span></label>
+            <input type="text" id="ea-firstname" required autocomplete="given-name" placeholder="Jane">
+          </div>
+          <div class="modal__field">
+            <label for="ea-lastname">Last name <span class="modal__req">*</span></label>
+            <input type="text" id="ea-lastname" required autocomplete="family-name" placeholder="Doe">
+          </div>
+        </div>
+        <div class="modal__field">
+          <label for="ea-email">Email <span class="modal__req">*</span></label>
+          <input type="email" id="ea-email" required autocomplete="email" placeholder="jane.doe@company.com">
+        </div>
+        <div class="modal__row">
+          <div class="modal__field">
+            <label for="ea-company">Company</label>
+            <input type="text" id="ea-company" autocomplete="organization">
+          </div>
+          <div class="modal__field">
+            <label for="ea-station">Station</label>
+            <input type="text" id="ea-station" placeholder="e.g. LYS, BRS, CDG...">
+          </div>
+        </div>
+        <div class="modal__field">
+          <label for="ea-message">Message</label>
+          <textarea id="ea-message" rows="3" placeholder="Tell us about your needs..."></textarea>
+        </div>
+        <button type="submit" class="btn btn--primary modal__submit" id="ea-submit">Send request</button>
+        <div class="modal__feedback" id="ea-feedback" aria-live="polite"></div>
+      </form>
+    </div>
   </div>
 
-  <div id="gcs">
-    <a class="gclink" href="https://www.groupecadiot.com" aria-label="Groupe Cadiot – groupecadiot.com"><svg class="gcl" viewBox="32.22 2.50 365.96 82.00" role="img" aria-label="Groupe Cadiot"><g fill="#0f1b2d"><path transform="translate(-422.697 82.5)" d="M488.92113571428564 1.0299999999999998Q482.02087142857135 1.0299999999999998 476.1598035714285 -0.9196428571428572Q470.2987357142856 -2.869285714285714 466.0172464285713 -6.474285714285714Q461.73575714285704 -10.079285714285714 459.32482142857134 -14.971785714285714Q456.91388571428564 -19.864285714285714 456.91388571428564 -25.749999999999996Q456.91388571428564 -31.635714285714283 459.32482142857134 -36.528214285714284Q461.73575714285704 -41.42071428571428 466.0172464285713 -45.02571428571429Q470.2987357142856 -48.630714285714284 476.1598035714285 -50.58035714285714Q482.02087142857135 -52.529999999999994 488.92113571428564 -52.529999999999994Q496.9852999999999 -52.529999999999994 503.345182142857 -50.028571428571425Q509.7050642857142 -47.527142857142856 513.9449857142856 -42.818571428571424L503.4698857142856 -34.43142857142857Q500.6432714285713 -37.37428571428571 497.27627499999994 -38.91928571428571Q493.9092785714285 -40.46428571428571 489.7524928571428 -40.46428571428571Q486.1776571428571 -40.46428571428571 483.18477142857137 -39.43428571428571Q480.1918857142856 -38.40428571428571 478.0719249999999 -36.45464285714286Q475.9519642857142 -34.504999999999995 474.74649642857133 -31.78285714285714Q473.54102857142846 -29.060714285714283 473.54102857142846 -25.749999999999996Q473.54102857142846 -22.439285714285713 474.74649642857133 -19.717142857142854Q475.9519642857142 -16.994999999999997 478.0719249999999 -15.045357142857142Q480.1918857142856 -13.095714285714285 483.18477142857137 -12.065714285714286Q486.1776571428571 -11.035714285714285 489.7524928571428 -11.035714285714285Q493.9092785714285 -11.035714285714285 497.27627499999994 -12.580714285714285Q500.6432714285713 -14.125714285714285 503.4698857142856 -17.068571428571428L513.9449857142856 -8.68142857142857Q509.7050642857142 -4.046428571428571 503.345182142857 -1.5082142857142855Q496.9852999999999 1.0299999999999998 488.92113571428564 1.0299999999999998Z"/><path transform="translate(-439.169 82.5)" d="M599.9073142857142 0.0V-51.49999999999999H627.4252357142857Q637.0689785714285 -51.49999999999999 644.3849214285714 -48.33642857142857Q651.7008642857143 -45.17285714285714 655.8160821428571 -39.43428571428571Q659.9313 -33.69571428571428 659.9313 -25.749999999999996Q659.9313 -17.877857142857142 655.8160821428571 -12.1025Q651.7008642857143 -6.3271428571428565 644.3849214285714 -3.1635714285714283Q637.0689785714285 0.0 627.4252357142857 0.0ZM616.3681857142857 -11.624285714285714H626.76015Q631.7482928571428 -11.624285714285714 635.4478321428571 -13.279642857142857Q639.1473714285713 -14.934999999999999 641.2257642857141 -18.135357142857142Q643.3041571428571 -21.335714285714285 643.3041571428571 -25.749999999999996Q643.3041571428571 -30.23785714285714 641.2257642857141 -33.40142857142857Q639.1473714285713 -36.565 635.4478321428571 -38.22035714285714Q631.7482928571428 -39.87571428571428 626.76015 -39.87571428571428H616.3681857142857Z"/><path transform="translate(-439.169 82.5)" d="M676.0596285714284 0.0V-51.49999999999999H692.5205V0.0Z"/><path transform="translate(-439.169 82.5)" d="M741.071757142857 1.0299999999999998Q734.088357142857 1.0299999999999998 728.1857214285712 -0.9564285714285714Q722.2830857142856 -2.9428571428571426 717.9184607142856 -6.584642857142857Q713.5538357142856 -10.22642857142857 711.1428999999998 -15.082142857142856Q708.7319642857142 -19.93785714285714 708.7319642857142 -25.749999999999996Q708.7319642857142 -31.562142857142856 711.1428999999998 -36.41785714285714Q713.5538357142856 -41.27357142857142 717.9184607142856 -44.91535714285713Q722.2830857142856 -48.55714285714285 728.1857214285712 -50.543571428571425Q734.088357142857 -52.529999999999994 741.071757142857 -52.529999999999994Q748.1382928571427 -52.529999999999994 753.9993607142856 -50.543571428571425Q759.8604285714284 -48.55714285714285 764.1834857142856 -44.91535714285713Q768.5065428571427 -41.27357142857142 770.9590464285714 -36.41785714285714Q773.4115499999999 -31.562142857142856 773.4115499999999 -25.749999999999996Q773.4115499999999 -19.93785714285714 770.9590464285714 -15.045357142857142Q768.5065428571427 -10.152857142857142 764.1834857142856 -6.547857142857143Q759.8604285714284 -2.9428571428571426 753.9993607142856 -0.9564285714285714Q748.1382928571427 1.0299999999999998 741.071757142857 1.0299999999999998ZM741.071757142857 -11.035714285714285Q744.3971857142856 -11.035714285714285 747.2653678571428 -12.065714285714286Q750.1335499999999 -13.095714285714285 752.2535107142855 -15.045357142857142Q754.3734714285713 -16.994999999999997 755.5789392857141 -19.717142857142854Q756.784407142857 -22.439285714285713 756.784407142857 -25.749999999999996Q756.784407142857 -29.134285714285713 755.5789392857141 -31.819642857142853Q754.3734714285713 -34.504999999999995 752.2535107142855 -36.45464285714286Q750.1335499999999 -38.40428571428571 747.2653678571428 -39.43428571428571Q744.3971857142856 -40.46428571428571 741.071757142857 -40.46428571428571Q737.7463285714284 -40.46428571428571 734.8781464285713 -39.43428571428571Q732.0099642857142 -38.40428571428571 729.8900035714285 -36.45464285714286Q727.7700428571427 -34.504999999999995 726.5645749999999 -31.819642857142853Q725.359107142857 -29.134285714285713 725.359107142857 -25.749999999999996Q725.359107142857 -22.439285714285713 726.5645749999999 -19.717142857142854Q727.7700428571427 -16.994999999999997 729.8900035714285 -15.045357142857142Q732.0099642857142 -13.095714285714285 734.8781464285713 -12.065714285714286Q737.7463285714284 -11.035714285714285 741.071757142857 -11.035714285714285Z"/><path transform="translate(-439.169 82.5)" d="M801.0957428571427 0.0V-39.94928571428571H783.2215642857141V-51.49999999999999H835.347657142857V-39.94928571428571H817.5566142857141V0.0Z"/><path transform="translate(34.745 23.5)" d="M12.912671428571427 0.21714285714285714Q10.428285714285714 0.21714285714285714 8.342628571428572 -0.5021428571428571Q6.256971428571428 -1.2214285714285713 4.7234 -2.537857142857143Q3.189828571428571 -3.854285714285714 2.331028571428571 -5.618571428571428Q1.4722285714285712 -7.382857142857143 1.4722285714285712 -9.5Q1.4722285714285712 -11.617142857142857 2.331028571428571 -13.381428571428572Q3.189828571428571 -15.145714285714286 4.738735714285713 -16.462142857142858Q6.287642857142856 -17.77857142857143 8.373299999999999 -18.497857142857143Q10.458957142857141 -19.217142857142857 12.974014285714285 -19.217142857142857Q15.519742857142855 -19.217142857142857 17.636071428571427 -18.484285714285715Q19.752399999999998 -17.751428571428573 21.224628571428568 -16.285714285714285L19.322999999999997 -14.602857142857143Q18.00412857142857 -15.742857142857142 16.455221428571427 -16.272142857142857Q14.906314285714284 -16.80142857142857 13.096699999999998 -16.80142857142857Q11.256414285714284 -16.80142857142857 9.676835714285712 -16.25857142857143Q8.097257142857142 -15.715714285714286 6.9470785714285705 -14.73857142857143Q5.796899999999999 -13.76142857142857 5.168135714285714 -12.417857142857143Q4.539371428571428 -11.074285714285715 4.539371428571428 -9.5Q4.539371428571428 -7.952857142857143 5.168135714285714 -6.609285714285715Q5.796899999999999 -5.265714285714286 6.9470785714285705 -4.275Q8.097257142857142 -3.2842857142857143 9.6615 -2.741428571428571Q11.225742857142857 -2.1985714285714284 13.06602857142857 -2.1985714285714284Q14.78362857142857 -2.1985714285714284 16.378542857142854 -2.6871428571428573Q17.268014285714283 -2.9585714285714286 18.096142857142855 -3.42V-9.608571428571429H21.040599999999998V-2.1985714285714284Q19.445685714285712 -1.0042857142857142 17.314021428571426 -0.39357142857142857Q15.18235714285714 0.21714285714285714 12.912671428571427 0.21714285714285714Z"/><path transform="translate(63.637 23.5)" d="M3.2204999999999995 0.0V-19.0H11.593799999999998Q15.765114285714285 -19.0 18.157485714285713 -17.249285714285712Q20.549857142857142 -15.498571428571427 20.549857142857142 -12.377142857142857Q20.549857142857142 -10.314285714285713 19.47635714285714 -8.834999999999999Q18.40285714285714 -7.355714285714286 16.409214285714285 -6.5685714285714285Q16.133171428571426 -6.46 15.82645714285714 -6.351428571428571L20.917914285714282 0.0H17.57472857142857L12.943342857142856 -5.835714285714285Q12.299242857142856 -5.781428571428571 11.593799999999998 -5.781428571428571H6.287642857142856V0.0ZM6.287642857142856 -8.088571428571429H11.501785714285713Q14.446242857142856 -8.088571428571429 15.96447857142857 -9.215Q17.482714285714284 -10.34142857142857 17.482714285714284 -12.377142857142857Q17.482714285714284 -14.412857142857142 15.96447857142857 -15.525714285714285Q14.446242857142856 -16.638571428571428 11.501785714285713 -16.638571428571428H6.287642857142856Z"/><path transform="translate(91.149 23.5)" d="M12.912671428571427 0.21714285714285714Q10.458957142857141 0.21714285714285714 8.357964285714285 -0.5157142857142857Q6.256971428571428 -1.2485714285714284 4.7234 -2.565Q3.189828571428571 -3.8814285714285712 2.331028571428571 -5.645714285714286Q1.4722285714285712 -7.41 1.4722285714285712 -9.5Q1.4722285714285712 -11.59 2.331028571428571 -13.354285714285714Q3.189828571428571 -15.118571428571428 4.7234 -16.435000000000002Q6.256971428571428 -17.751428571428573 8.342628571428572 -18.484285714285715Q10.428285714285714 -19.217142857142857 12.912671428571427 -19.217142857142857Q15.366385714285713 -19.217142857142857 17.43670714285714 -18.497857142857143Q19.50702857142857 -17.77857142857143 21.055935714285713 -16.462142857142858Q22.604842857142856 -15.145714285714286 23.44830714285714 -13.381428571428572Q24.291771428571426 -11.617142857142857 24.291771428571426 -9.5Q24.291771428571426 -7.382857142857143 23.44830714285714 -5.618571428571428Q22.604842857142856 -3.854285714285714 21.055935714285713 -2.537857142857143Q19.50702857142857 -1.2214285714285713 17.43670714285714 -0.5021428571428571Q15.366385714285713 0.21714285714285714 12.912671428571427 0.21714285714285714ZM12.912671428571427 -2.1985714285714284Q14.691614285714284 -2.1985714285714284 16.209849999999996 -2.741428571428571Q17.72808571428571 -3.2842857142857143 18.847592857142857 -4.275Q19.9671 -5.265714285714286 20.595864285714285 -6.595714285714285Q21.224628571428568 -7.925714285714285 21.224628571428568 -9.5Q21.224628571428568 -11.074285714285715 20.595864285714285 -12.404285714285713Q19.9671 -13.734285714285713 18.847592857142857 -14.725Q17.72808571428571 -15.715714285714286 16.209849999999996 -16.25857142857143Q14.691614285714284 -16.80142857142857 12.912671428571427 -16.80142857142857Q11.103057142857141 -16.80142857142857 9.584821428571427 -16.25857142857143Q8.066585714285713 -15.715714285714286 6.931742857142856 -14.725Q5.796899999999999 -13.734285714285713 5.168135714285714 -12.404285714285713Q4.539371428571428 -11.074285714285715 4.539371428571428 -9.5Q4.539371428571428 -7.925714285714285 5.168135714285714 -6.595714285714285Q5.796899999999999 -5.265714285714286 6.931742857142856 -4.275Q8.066585714285713 -3.2842857142857143 9.584821428571427 -2.741428571428571Q11.103057142857141 -2.1985714285714284 12.912671428571427 -2.1985714285714284Z"/><path transform="translate(122.128 23.5)" d="M12.115214285714284 0.21714285714285714Q7.882557142857142 0.21714285714285714 5.4595142857142855 -1.927142857142857Q3.0364714285714283 -4.071428571428571 3.0364714285714283 -8.197142857142858V-19.0H6.103614285714285V-8.305714285714286Q6.103614285714285 -5.13 7.683192857142856 -3.664285714285714Q9.262771428571428 -2.1985714285714284 12.145885714285713 -2.1985714285714284Q15.059671428571427 -2.1985714285714284 16.639249999999997 -3.664285714285714Q18.21882857142857 -5.13 18.21882857142857 -8.305714285714286V-19.0H21.19395714285714V-8.197142857142858Q21.19395714285714 -4.071428571428571 18.786249999999995 -1.927142857142857Q16.378542857142854 0.21714285714285714 12.115214285714284 0.21714285714285714Z"/><path transform="translate(151.603 23.5)" d="M3.2204999999999995 0.0V-19.0H11.593799999999998Q14.415571428571427 -19.0 16.409214285714285 -18.212857142857143Q18.40285714285714 -17.425714285714285 19.47635714285714 -15.932857142857141Q20.549857142857142 -14.44 20.549857142857142 -12.377142857142857Q20.549857142857142 -10.314285714285713 19.47635714285714 -8.834999999999999Q18.40285714285714 -7.355714285714286 16.409214285714285 -6.555Q14.415571428571427 -5.7542857142857144 11.593799999999998 -5.7542857142857144H6.287642857142856V0.0ZM6.287642857142856 -8.115714285714285H11.501785714285713Q14.446242857142856 -8.115714285714285 15.96447857142857 -9.228571428571428Q17.482714285714284 -10.34142857142857 17.482714285714284 -12.377142857142857Q17.482714285714284 -14.412857142857142 15.96447857142857 -15.525714285714285Q14.446242857142856 -16.638571428571428 11.501785714285713 -16.638571428571428H6.287642857142856Z"/><path transform="translate(178.655 23.5)" d="M3.2204999999999995 0.0V-19.0H18.372185714285713V-16.638571428571428H6.287642857142856V-10.802857142857142H17.053314285714283V-8.495714285714286H6.287642857142856V-2.361428571428571H18.80158571428571V0.0Z"/></g><g transform="translate(97.4 31) scale(0.264103) translate(-59 -50)" fill="#0f1b2d"><path d="M0 0 C3 1 3 1 4.60302734 3.69848633 C5.19126027 4.90455729 5.76806061 6.11624303 6.3359375 7.33203125 C6.6515564 7.98707138 6.96717529 8.64211151 7.2923584 9.31700134 C8.32998523 11.47750491 9.35259658 13.64475603 10.375 15.8125 C11.09318396 17.31642898 11.8121042 18.82000656 12.53173828 20.32324219 C18.11744238 32.01981806 23.58428639 43.77256906 29.00390625 55.546875 C30.97022769 59.80755722 32.97643573 64.04501247 35.02734375 68.265625 C35.49865723 69.23790039 35.9699707 70.21017578 36.45556641 71.21191406 C37.33263703 73.0140275 38.21600394 74.81309621 39.10693359 76.60839844 C39.49059082 77.39762695 39.87424805 78.18685547 40.26953125 79 C40.60573486 79.680625 40.94193848 80.36125 41.28833008 81.0625 C42 83 42 83 42 87 C40.015625 88.65991211 40.015625 88.65991211 37.25 90.27734375 C36.24839844 90.87353516 35.24679688 91.46972656 34.21484375 92.08398438 C33.15394531 92.69564453 32.09304687 93.30730469 31 93.9375 C28.93735091 95.1546953 26.87484824 96.37213877 24.8125 97.58984375 C23.81992188 98.16718262 22.82734375 98.74452148 21.8046875 99.33935547 C18.68174875 101.18843532 15.63883031 103.13906615 12.62109375 105.15454102 C11 106 11 106 8 106 C7.68772461 105.25951416 7.37544922 104.51902832 7.05371094 103.75610352 C5.620024 100.35786222 4.18502143 96.96017797 2.75 93.5625 C2.25886719 92.39783203 1.76773438 91.23316406 1.26171875 90.03320312 C0.77832031 88.88916016 0.29492188 87.74511719 -0.203125 86.56640625 C-0.67685547 85.44508301 -1.15058594 84.32375977 -1.63867188 83.16845703 C-3.13874155 79.67708253 -4.70815405 76.22262042 -6.32714844 72.78491211 C-7 71 -7 71 -7 68 C-10.90685627 69.30228542 -11.10660647 70.57587119 -12.93359375 74.1953125 C-13.49425537 75.29278809 -14.05491699 76.39026367 -14.63256836 77.52099609 C-15.23428777 78.7222929 -15.83592983 79.92362845 -16.4375 81.125 C-17.06086901 82.35161417 -17.68531076 83.57768372 -18.31079102 84.80322266 C-19.5900463 87.31149634 -20.864935 89.82191466 -22.13671875 92.33398438 C-24.85994908 97.70370458 -27.64736141 103.0398177 -30.4375 108.375 C-30.92822998 109.31561279 -31.41895996 110.25622559 -31.92456055 111.2253418 C-35.55844261 118.18248062 -39.25344286 125.1029289 -43 132 C-37.39 132 -31.78 132 -26 132 C-31.62054208 137.62054208 -31.62054208 137.62054208 -34.1640625 139.578125 C-34.72295166 140.01189453 -35.28184082 140.44566406 -35.85766602 140.89257812 C-36.44088623 141.34052734 -37.02410645 141.78847656 -37.625 142.25 C-38.87694358 143.2231336 -40.12823875 144.19710193 -41.37890625 145.171875 C-41.9939502 145.65076172 -42.60899414 146.12964844 -43.24267578 146.62304688 C-51.43678416 153.04354858 -59.36678423 159.79692854 -67.29101562 166.54541016 C-68.44238858 167.52539302 -69.59475354 168.50421145 -70.74804688 169.48193359 C-84.16546268 180.67480902 -84.16546268 180.67480902 -96.70703125 192.80859375 C-98 194 -98 194 -100 194 C-98.24351384 189.31409562 -96.02080552 184.89734433 -93.78125 180.4296875 C-93.36387573 179.59398224 -92.94650146 178.75827698 -92.51647949 177.89724731 C-91.62980885 176.12322612 -90.74212963 174.34970871 -89.85351562 172.57666016 C-88.52959938 169.9340813 -87.20986036 167.28944936 -85.890625 164.64453125 C-81.27986237 155.41933122 -76.58403353 146.24676588 -71.75878906 137.13192749 C-66.9124583 127.96915521 -62.2097593 118.73349267 -57.5 109.5 C-51.9469341 98.61320303 -46.3610478 87.74761321 -40.65184021 76.9417572 C-36.76487537 69.57651461 -32.96916376 62.1660261 -29.18057251 54.74984741 C-23.44568933 43.5303766 -17.65957612 32.35824933 -11.51049805 21.35839844 C-8.23005169 15.47944368 -5.18770633 9.51014292 -2.2421875 3.45703125 C-1 1 -1 1 0 0 Z " transform="translate(159,50)"/><path d="M0 0 C3.13050408 2.64086265 4.64773456 5.97073643 6.37109375 9.59765625 C6.84930321 10.58546585 6.84930321 10.58546585 7.33717346 11.5932312 C8.37717739 13.7465641 9.40767283 15.9042838 10.4375 18.0625 C11.15142782 19.54838576 11.86562264 21.03414327 12.58007812 22.51977539 C17.11257589 31.96436521 21.58676497 41.43660683 26 50.9375 C26.50974365 52.0313501 27.0194873 53.1252002 27.54467773 54.25219727 C28.23412476 55.74964478 28.23412476 55.74964478 28.9375 57.27734375 C29.33839844 58.14609131 29.73929688 59.01483887 30.15234375 59.90991211 C31 62 31 62 31 64 C16.81 64 2.62 64 -12 64 C-14.31 59.111875 -16.62 54.22375 -19 49.1875 C-19.73089844 47.64860107 -20.46179688 46.10970215 -21.21484375 44.52416992 C-21.78951946 43.3014842 -22.36376746 42.07859733 -22.9375 40.85546875 C-23.23978516 40.22306274 -23.54207031 39.59065674 -23.85351562 38.93908691 C-25.18237845 36.09321871 -26 34.18323877 -26 31 C-24.05859375 29.421875 -24.05859375 29.421875 -21.4375 27.75 C-10.86954123 20.61029302 -4.63891271 11.85499915 0 0 Z " transform="translate(222,181)"/><path d="M0 0 C1.36878548 2.74356126 2.72013177 5.49355105 4.0625 8.25 C4.45244141 9.02730469 4.84238281 9.80460938 5.24414062 10.60546875 C5.60830078 11.35957031 5.97246094 12.11367187 6.34765625 12.890625 C6.68804932 13.58188477 7.02844238 14.27314453 7.37915039 14.98535156 C8.16063708 17.52126512 8.15828583 18.60206493 7 21 C4.77294922 22.47290039 4.77294922 22.47290039 1.8046875 23.84765625 C0.70745361 24.36497314 -0.38978027 24.88229004 -1.52026367 25.4152832 C-2.70982666 25.95886475 -3.89938965 26.50244629 -5.125 27.0625 C-6.35395235 27.63681026 -7.58221816 28.21259176 -8.80981445 28.78979492 C-11.31914238 29.96762013 -13.83165913 31.13816991 -16.34716797 32.30273438 C-21.64897373 34.76046286 -26.91785336 37.28673468 -32.1875 39.8125 C-33.13995605 40.26713623 -34.09241211 40.72177246 -35.07373047 41.19018555 C-40.94472602 43.99656036 -46.77964288 46.86419771 -52.5847168 49.80419922 C-56.83784205 51.94770121 -61.12112106 54.01999945 -65.421875 56.06640625 C-77.86828947 61.98913488 -90.13186913 67.9868833 -102 75 C-104.5697437 76.51609258 -107.14048 78.030337 -109.71484375 79.53857422 C-111.41285315 80.53471845 -113.10705453 81.53739 -114.796875 82.54736328 C-115.94349609 83.2219458 -115.94349609 83.2219458 -117.11328125 83.91015625 C-117.79173096 84.31371338 -118.47018066 84.71727051 -119.16918945 85.13305664 C-121 86 -121 86 -124 86 C-115.16693966 78.21849446 -106.22791728 70.66457582 -96.90576172 63.47607422 C-94.84672715 61.88128521 -92.7997111 60.27187709 -90.75390625 58.66015625 C-68.27030248 40.9812678 -44.87570117 24.17241289 -20 10 C-18.84201904 9.33798584 -18.84201904 9.33798584 -17.66064453 8.66259766 C-15.17404009 7.2461897 -12.68226486 5.83947993 -10.1875 4.4375 C-9.4032666 3.99486816 -8.6190332 3.55223633 -7.81103516 3.09619141 C-7.08319824 2.69190918 -6.35536133 2.28762695 -5.60546875 1.87109375 C-4.95731201 1.50943115 -4.30915527 1.14776855 -3.64135742 0.77514648 C-2 0 -2 0 0 0 Z " transform="translate(207,143)"/><path d="M0 0 C-0.20225246 10.11262281 -5.98860082 21.0926817 -12.94140625 28.32421875 C-24.52048024 37.75006835 -40.0797028 39.11335279 -54.3125 41.4375 C-73.29677403 44.62726309 -90.78398886 49.84087321 -108.91210938 56.21484375 C-109.89630859 56.55902344 -110.88050781 56.90320313 -111.89453125 57.2578125 C-112.77987549 57.5686377 -113.66521973 57.87946289 -114.57739258 58.19970703 C-116.70644347 58.90302547 -118.81730216 59.49213044 -121 60 C-118.3575585 57.19123262 -115.84279548 55.12374245 -112.4921875 53.22265625 C-111.60225098 52.71621582 -110.71231445 52.20977539 -109.79541016 51.68798828 C-108.8316748 51.15157715 -107.86793945 50.61516602 -106.875 50.0625 C-105.85583496 49.49257324 -104.83666992 48.92264648 -103.78662109 48.33544922 C-84.81793835 37.83064987 -65.26186042 28.64303659 -45.50250244 19.74880981 C-35.03695078 15.03721644 -24.63757662 10.18995919 -14.25292969 5.30297852 C-13.07891602 4.75182373 -11.90490234 4.20066895 -10.6953125 3.6328125 C-9.66422363 3.14699707 -8.63313477 2.66118164 -7.57080078 2.16064453 C-2.78502314 0 -2.78502314 0 0 0 Z " transform="translate(217,171)"/><path d="M0 0 C-2.85901997 7.01759446 -9.56250554 11.48160963 -16 15 C-24.62326962 18.50251054 -32.71799854 20.11807589 -42.01171875 20.2109375 C-43.58163756 20.23675771 -45.15154303 20.26339915 -46.72143555 20.29077148 C-47.5336557 20.30405487 -48.34587585 20.31733826 -49.18270874 20.33102417 C-63.0159 20.57388915 -76.42639729 21.10823247 -90 24 C-91.65515625 24.31710938 -91.65515625 24.31710938 -93.34375 24.640625 C-95.56754991 25.06827883 -97.78519037 25.52799139 -100 26 C-77.10248175 7.16943755 -29.01447246 0 0 0 Z " transform="translate(188,215)"/><path d="M0 0 C-5.28830549 2.15294651 -10.55123997 4.27933894 -16 6 C-14.68 6.66 -13.36 7.32 -12 8 C-12 8.33 -12 8.66 -12 9 C-12.89460938 9.12117187 -13.78921875 9.24234375 -14.7109375 9.3671875 C-21.86271531 10.35837206 -28.94266862 11.47145357 -36 13 C-29.24128116 7.44173487 -8.6295556 -2.87651853 0 0 Z " transform="translate(124,228)"/><path d="M0 0 C1.65 0.66 3.3 1.32 5 2 C1.28638882 5.08654738 -2.58783443 7.77284307 -6.6875 10.3125 C-7.55858398 10.8703418 -7.55858398 10.8703418 -8.44726562 11.43945312 C-9.92652 12.35778792 -11.46029198 13.18708458 -13 14 C-13.66 13.67 -14.32 13.34 -15 13 C-10.05 8.71 -5.1 4.42 0 0 Z " transform="translate(98,216)"/><path d="M0 0 C0.66 0.33 1.32 0.66 2 1 C1.67 1.33 1.34 1.66 1 2 C2.32 2.66 3.64 3.32 5 4 C1.87959957 5.19984601 -1.24695531 6.38274177 -4.375 7.5625 C-5.70917969 8.07586914 -5.70917969 8.07586914 -7.0703125 8.59960938 C-7.92109375 8.91865234 -8.771875 9.23769531 -9.6484375 9.56640625 C-10.43395996 9.86490479 -11.21948242 10.16340332 -12.02880859 10.47094727 C-14 11 -14 11 -16 10 C-13.38321437 8.29948946 -10.75537761 6.61689493 -8.125 4.9375 C-7.37863281 4.45216797 -6.63226563 3.96683594 -5.86328125 3.46679688 C-5.14785156 3.01240234 -4.43242188 2.55800781 -3.6953125 2.08984375 C-3.03547363 1.66566162 -2.37563477 1.24147949 -1.69580078 0.80444336 C-1.13618652 0.53897705 -0.57657227 0.27351074 0 0 Z " transform="translate(112,220)"/><path d="M0 0 C0.66 0.33 1.32 0.66 2 1 C0.83917375 4.48247874 0.09067524 4.88819244 -2.9375 6.75 C-3.64777344 7.19859375 -4.35804687 7.6471875 -5.08984375 8.109375 C-5.72019531 8.40328125 -6.35054688 8.6971875 -7 9 C-7.66 8.67 -8.32 8.34 -9 8 C-6.03 5.36 -3.06 2.72 0 0 Z " transform="translate(92,221)"/><path d="M0 0 C-0.66 1.32 -1.32 2.64 -2 4 C-2.33 3.34 -2.66 2.68 -3 2 C-5.64 2.33 -8.28 2.66 -11 3 C-7.88866897 -0.11133103 -4.26881718 0 0 0 Z " transform="translate(188,215)"/></g></svg></a>
-    <a class="gcurl" href="https://www.groupecadiot.com">groupecadiot.com <span aria-hidden="true">→</span></a>
-  </div>
-
+  <script src="i18n.js?v=16"></script>
+  <script src="main.js?v=16"></script>
   <script>
-    (function () {
-      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var tilt = document.querySelector('.tilt');
-      var w = window.innerWidth, h = window.innerHeight;
-
-      window.addEventListener('pointermove', function (e) {
-        if (!reduce && e.pointerType !== 'touch') {
-          // Subtle 3D tilt of the logo that follows the pointer.
-          tilt.style.setProperty('--rx', ((e.clientX / w - 0.5) * 14).toFixed(2));
-          tilt.style.setProperty('--ry', (-(e.clientY / h - 0.5) * 10).toFixed(2));
-        }
-      });
-      document.addEventListener('pointerleave', function () {
-        tilt.style.setProperty('--rx', 0);
-        tilt.style.setProperty('--ry', 0);
-      });
-      window.addEventListener('resize', function () { w = window.innerWidth; h = window.innerHeight; });
-
-      // ---- MAYFLY dissolves, daylight opens onto Groupe Cadiot ----
-      var gcs = document.getElementById('gcs');
-      function showGC() {
-        gcs.style.display = 'grid';
-        gcs.classList.add('on');
-        document.title = 'Groupe Cadiot';
-        var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', '#F2F5F9');
-      }
-      if (reduce || !Element.prototype.animate) {
-        setTimeout(function () { document.getElementById('screen').style.display = 'none'; showGC(); }, 6000);
-        return;
-      }
-
-      var scr = document.getElementById('screen');
-      setTimeout(transition, 6000);
-
-      // MAYFLY fades away gently, the night slowly turns to day, then Groupe Cadiot is revealed.
-      function transition() {
-        [].forEach.call(scr.children, function (el) {
-          el.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(6px)' }],
-            { duration: 1200, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-        });
-        setTimeout(function () {
-          showGC();
-          gcs.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1800, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'both' })
-            .onfinish = function () { scr.style.display = 'none'; };
-        }, 900);
-      }
-    })();
+  (function () {
+    var map = { home: 'home', hero: 'home', features: 'features', product: 'features', roles: 'features', security: 'features', pilot: 'pilot', contact: 'contact' };
+    function show() {
+      var tab = map[location.hash.slice(1)] || 'home';
+      document.querySelectorAll('[data-tab-page]').forEach(function (s) { s.hidden = s.getAttribute('data-tab-page') !== tab; });
+      document.querySelectorAll('.nav__link[data-tab]').forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('data-tab') === tab); });
+      window.scrollTo(0, 0);
+      var nl = document.getElementById('nav-links'); if (nl) nl.classList.remove('active', 'open');
+      setTimeout(function () { window.dispatchEvent(new Event('scroll')); }, 30);
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var id = a.getAttribute('href').slice(1);
+      if (!map[id]) return;
+      e.preventDefault(); e.stopPropagation();
+      if (location.hash === '#' + id) show(); else location.hash = id;
+    }, true);
+    window.addEventListener('hashchange', show);
+    show();
+  })();
   </script>
 </body>
 </html>
