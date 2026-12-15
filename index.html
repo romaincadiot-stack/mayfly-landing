@@ -22,10 +22,10 @@
   @font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: local("Inter"), url("assets/fonts/inter-latin-700-normal.woff2") format("woff2"); }
   @font-face { font-family: "Inter"; font-style: normal; font-weight: 800; font-display: swap; src: local("Inter"), url("assets/fonts/inter-latin-800-normal.woff2") format("woff2"); }
   .nav__link.is-active { color: var(--color-text, #fff); }
-  .closed-bar { position: fixed; top: var(--header-height); left: 0; right: 0; z-index: 999; height: 34px; display: flex; align-items: center; justify-content: center; padding: 0 16px; font-size: 13px; color: #A0AEC0; background: rgba(22, 28, 40, .92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,.06); text-align: center; }
+  .closed-bar { position: fixed; top: var(--header-height); left: 0; right: 0; z-index: 999; height: 34px; display: flex; align-items: center; justify-content: center; padding: 0 16px; font-size: 13px; color: #F87171; background: rgba(22, 28, 40, .92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,.06); text-align: center; }
   .hero, section[data-tab-page]:not(.hero) { scroll-margin-top: 110px; }
   .hero { padding-top: calc(var(--header-height) + 34px); }
-  section.positioning[data-tab-page], section#pilot, section#contact { padding-top: calc(var(--space-4xl) + 34px); }
+  section#pilot { padding-top: calc(var(--space-4xl) + 34px); }
   @media (max-width: 480px) { .closed-bar { font-size: 12px; height: 40px; line-height: 1.3; } }
   [data-tab-page][hidden] { display: none !important; }
   .closing-note { margin-top: 28px; display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: #8b949e; border: 1px solid rgba(255,255,255,.08); border-radius: 999px; padding: 7px 14px; }
@@ -44,14 +44,16 @@
 
   <header class="header">
     <nav class="nav container">
-      <div class="nav__logo" aria-hidden="true">
+      <a class="nav__logo" href="#home" aria-label="MAYFLY">
         <img src="assets/logo/MFLOGO.png" alt="" width="160" height="56">
-      </div>
+      </a>
       <ul class="nav__links" id="nav-links">
-        <li><a href="#home" class="nav__link" data-tab="home" data-i18n="x.nav.home">Home</a></li>
-        <li><a href="#features" class="nav__link" data-tab="features" data-i18n="nav.features">Features</a></li>
+        <li><a href="#features" class="nav__link" data-i18n="nav.features">Features</a></li>
+        <li><a href="#product" class="nav__link" data-i18n="nav.product">Product</a></li>
+        <li><a href="#roles" class="nav__link" data-i18n="nav.roles">Roles</a></li>
+        <li><a href="#security" class="nav__link" data-i18n="nav.security">Security</a></li>
         <li><a href="#pilot" class="nav__link" data-tab="pilot" data-i18n="x.nav.pilot">Pilot station</a></li>
-        <li><a href="#contact" class="nav__link" data-tab="contact">Contact</a></li>
+        <li><a href="#contact" class="nav__link">Contact</a></li>
       </ul>
       <div class="nav__right">
         <button class="nav__lang-toggle" id="lang-toggle-btn" type="button" onclick="window.mayfly_i18n.applyLang(window.mayfly_i18n.getLang()==='en'?'fr':'en')">EN</button>
@@ -61,7 +63,7 @@
       </div>
     </nav>
   </header>
-  <div class="closed-bar" role="note"><span data-i18n="x.bar">MAYFLY ceased operations in 2026. Thank you to everyone who took part in it.</span></div>
+  <div class="closed-bar" role="note"><span data-i18n="x.bar">MAYFLY has ceased operations.</span></div>
 <section class="hero" id="hero" data-tab-page="home">
     <div class="hero__bg">
       <div class="hero__particles"><div class="hero__particle"></div><div class="hero__particle"></div><div class="hero__particle"></div><div class="hero__particle"></div><div class="hero__particle"></div></div>
@@ -93,7 +95,7 @@
       </div>
     </div>
   </section>
-<section class="positioning section" data-tab-page="features">
+<section class="positioning section" data-tab-page="home">
     <div class="container">
       <div class="positioning__content reveal">
         <div class="positioning__left">
@@ -117,7 +119,7 @@
       </div>
     </div>
   </section>
-<section class="features-detailed section" id="features" data-tab-page="features">
+<section class="features-detailed section" id="features" data-tab-page="home">
     <div class="container">
       <div class="features-detailed__section-label reveal">
         <span data-i18n="feat.during">During the turnaround</span>
@@ -312,7 +314,7 @@
       </div>
     </div>
   </section>
-<section class="capabilities section" id="product" data-tab-page="features">
+<section class="capabilities section" id="product" data-tab-page="home">
     <div class="container">
       <div class="capabilities__header reveal"><span data-i18n="cap.header">Everything else the station runs on</span><span class="capabilities__line"></span></div>
       <div class="capabilities__carousel-wrapper reveal">
@@ -332,7 +334,7 @@
       </div>
     </div>
   </section>
-<section class="roles section" id="roles" data-tab-page="features">
+<section class="roles section" id="roles" data-tab-page="home">
     <div class="container">
       <div class="roles__content reveal">
         <div class="roles__intro">
@@ -351,7 +353,7 @@
       </div>
     </div>
   </section>
-<section class="security section" id="security" data-tab-page="features">
+<section class="security section" id="security" data-tab-page="home">
     <div class="container">
       <div class="reveal"><h2 data-i18n="sec.title" data-i18n-html="1">Built for<br><span class="text-gradient">regulated environments</span></h2></div>
       <div class="security__badges reveal-stagger">
@@ -409,7 +411,7 @@
       </div>
     </div>
   </section>
-<section class="pilot section" id="contact" data-tab-page="contact">
+<section class="pilot section" id="contact" data-tab-page="home">
     <div class="container">
       <div class="pilot__content reveal">
         <div class="pilot__header">
@@ -436,7 +438,7 @@
     <div class="container">
       <div class="footer__bottom">
         <div class="footer__logo"><img src="assets/logo/iconesvg.svg" alt="MAYFLY" width="24" height="24"><span class="footer__copy">&copy; 2026 MAYFLY</span></div>
-        <div class="footer__links-center"><a href="#home" class="footer__link" data-i18n="x.nav.home">Home</a><a href="#features" class="footer__link" data-i18n="nav.features">Features</a><a href="#pilot" class="footer__link" data-i18n="x.nav.pilot">Pilot station</a><a href="#contact" class="footer__link">Contact</a></div>
+        <div class="footer__links-center"><a href="#features" class="footer__link" data-i18n="nav.features">Features</a><a href="#roles" class="footer__link" data-i18n="nav.roles">Roles</a><a href="#security" class="footer__link" data-i18n="nav.security">Security</a><a href="#pilot" class="footer__link" data-i18n="x.nav.pilot">Pilot station</a><a href="#contact" class="footer__link">Contact</a></div>
         <div class="footer__right"><a class="footer__gc" href="https://www.groupecadiot.com" aria-label="Groupe Cadiot"><img src="assets/logo/groupe-cadiot-white.svg" alt="Groupe Cadiot"></a></div>
       </div>
     </div>
@@ -487,13 +489,14 @@
   <script src="main.js?v=16"></script>
   <script>
   (function () {
-    var map = { home: 'home', hero: 'home', features: 'features', product: 'features', roles: 'features', security: 'features', pilot: 'pilot', contact: 'contact' };
+    var map = { home: 'home', hero: 'home', features: 'home', product: 'home', roles: 'home', security: 'home', contact: 'home', pilot: 'pilot' };
     function show() {
-      var tab = map[location.hash.slice(1)] || 'home';
+      var id = location.hash.slice(1), tab = map[id] || 'home';
       document.querySelectorAll('[data-tab-page]').forEach(function (s) { s.hidden = s.getAttribute('data-tab-page') !== tab; });
       document.querySelectorAll('.nav__link[data-tab]').forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('data-tab') === tab); });
-      window.scrollTo(0, 0);
-      var nl = document.getElementById('nav-links'); if (nl) nl.classList.remove('active', 'open');
+      var nl = document.getElementById('nav-links'); if (nl) nl.classList.remove('active');
+      var el = (tab === 'home' && id && id !== 'home' && id !== 'hero') ? document.getElementById(id) : null;
+      if (el) { var y = el.getBoundingClientRect().top + window.pageYOffset - 106; window.scrollTo({ top: y, behavior: 'smooth' }); } else window.scrollTo(0, 0);
       setTimeout(function () { window.dispatchEvent(new Event('scroll')); }, 30);
     }
     document.addEventListener('click', function (e) {
